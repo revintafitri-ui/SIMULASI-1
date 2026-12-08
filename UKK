@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Kelistrikan Industri Terpadu 1 Layar - Tema Putih Industrial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(to right, #e2e8f0 1px, transparent 1px),
+                linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #0f172a;
+        }
+
+        /* Papan Sirkuit Utama 1 Kesatuan - Putih Industrial */
+        .master-board {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 249, 0.95) 100%);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+        }
+
+        .module-zone {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid #cbd5e1;
+        }
+
+        /* Animasi Aliran Arus Listrik pada Kabel & Busbar */
+        @keyframes wire-flow {
+            to { stroke-dashoffset: -16; }
+        }
+        .wire-energized {
+            stroke-dasharray: 5 3;
+            animation: wire-flow 0.42s linear infinite;
+            filter: drop-shadow(0 0 2.5px currentColor);
+        }
+
+        /* Animasi Putaran Motor 3 Phase & Perkakas */
+        @keyframes spin-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spin-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        .spin-cw {
+            animation: spin-cw 0.85s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .spin-ccw {
+            animation: spin-ccw 0.85s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .spin-tool {
+            animation: spin-cw 0.14s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* Animasi Alur Ulir Spiral Mata Bor & Putaran Chuck */
+        @keyframes drill-flute-scroll {
+            from { transform: translateX(0px); }
+            to { transform: translateX(-14px); }
+        }
+        .drill-flute-spin {
+            animation: drill-flute-scroll 0.09s linear infinite;
+        }
+
+        @keyframes chuck-jaw-spin {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(0.18); }
+            100% { transform: scaleY(1); }
+        }
+        .chuck-spin-anim {
+            animation: chuck-jaw-spin 0.08s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @keyframes spark-burst {
+            0%, 100% { opacity: 0.15; transform: scale(0.75); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+        .spark-anim {
+            animation: spark-burst 0.1s infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        /* Interaksi Klik Komponen SVG */
+        .svg-clickable {
+            cursor: pointer;
+            transition: filter 0.1s ease;
+        }
+        .svg-clickable:hover {
+            filter: brightness(0.95);
+        }
+        .svg-clickable:active .btn-cap {
+            transform: translateY(2px);
+        }
+
+        /* Pendaran Pilot Lamp H1-H4 */
+        .lens-glow-green {
+            filter: drop-shadow(0 0 6px #16a34a) drop-shadow(0 0 12px rgba(22, 163, 74, 0.85));
+        }
+        .lens-glow-amber {
+            filter: drop-shadow(0 0 6px #d97706) drop-shadow(0 0 12px rgba(217, 119, 6, 0.85));
+        }
+        .lens-glow-red {
+            filter: drop-shadow(0 0 7px #dc2626) drop-shadow(0 0 14px rgba(220, 38, 38, 0.9));
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col font-sans select-none">
+
+    <!-- ========================================================================= -->
+    <!-- HEADER ATAS TIPIS — TEMA PUTIH INDUSTRIAL                                 -->
+    <!-- ========================================================================= -->
+    <header class="h-9 bg-white border-b border-slate-300 px-3 flex items-center justify-between gap-2 shrink-0 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="w-6 h-6 rounded-md bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-black shrink-0 shadow-sm">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            </div>
+            <h1 class="text-xs font-extrabold tracking-tight text-slate-900 truncate">
+                SIMULASI KELISTRIKAN INDUSTRI TERPADU — CRANE 3 PHASE & INSTALASI PENERANGAN
+            </h1>
+            <span class="hidden xl:inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-sky-50 text-sky-700 border border-sky-300">
+                KLIK LANGSUNG PADA KOMPONEN
+            </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Status Tegangan Utama -->
+            <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-300 font-mono text-[10px]">
+                <span id="hdr-dot" class="w-2 h-2 rounded-full bg-red-600"></span>
+                <span id="hdr-supply" class="text-red-700 font-bold">SUPLAI: 0V (OFF)</span>
+            </div>
+
+            <!-- Suara Mekanik -->
+            <button id="btn-sound-toggle" onclick="toggleSound()" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 transition flex items-center gap-1 text-[10px] font-mono" title="Aktifkan/Matikan Efek Suara Realistis">
+                <i id="icon-sound" data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span id="txt-sound" class="text-emerald-700 font-bold">SUARA: ON</span>
+            </button>
+
+            <!-- Tombol Cepat ON Semua MCB -->
+            <button onclick="quickStartAll()" class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm">
+                <i data-lucide="power" class="w-3 h-3"></i>
+                <span>ON Semua MCB</span>
+            </button>
+
+            <!-- Tombol Reset Sistem -->
+            <button onclick="resetSystem()" class="px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 text-[10px] font-bold transition">
+                Reset Sistem
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================================= -->
+    <!-- PAPAN SIRKUIT UTAMA 1 KESATUAN KIRI KE KANAN (100VH TANPA SCROLL)         -->
+    <!-- ========================================================================= -->
+    <main class="flex-1 min-h-0 p-1.5 flex flex-col">
+        <div class="flex-1 min-h-0 master-board rounded-xl border border-slate-300 p-1.5 grid grid-cols-12 items-stretch gap-0 relative overflow-hidden">
+
+            <!-- ================================================================= -->
+            <!-- ZONA KIRI (3/12): PANEL PENGAMAN UTAMA (MDP) — RAL 7035           -->
+            <!-- ================================================================= -->
+            <section class="col-span-3 module-zone rounded-l-lg p-1.5 flex flex-col min-h-0 relative z-10">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1 mb-1 shrink-0 bg-slate-100/80 px-1.5 py-0.5 rounded-t">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-3 rounded-sm bg-amber-500"></span>
+                        <h2 class="text-[10px] font-extrabold text-slate-900 uppercase tracking-wider">1. Panel Pengaman Utama (MDP)</h2>
+                    </div>
+                    <span class="text-[8.5px] font-mono font-bold text-slate-600">DIN-35mm</span>
+                </div>
+
+                <div class="flex-1 min-h-0 w-full bg-slate-200/80 rounded-md border border-slate-300 overflow-hidden">
+                    <svg viewBox="0 0 310 510" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="din-metal" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#94a3b8"/>
+                                <stop offset="50%" stop-color="#e2e8f0"/>
+                                <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="breaker-body" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#ffffff"/>
+                                <stop offset="50%" stop-color="#f8fafc"/>
+                                <stop offset="100%" stop-color="#e2e8f0"/>
+                            </linearGradient>
+                            <linearGradient id="tor-body" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Plat Dasar Panel RAL 7035 Terang -->
+                        <rect x="4" y="4" width="302" height="502" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+                        <rect x="8" y="8" width="294" height="494" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+
+                        <!-- Rel DIN Atas & Tengah -->
+                        <rect x="12" y="92" width="286" height="22" rx="2" fill="url(#din-metal)" stroke="#64748b" stroke-width="0.6"/>
+                        <rect x="12" y="98" width="286" height="10" fill="#64748b" opacity="0.35"/>
+
+                        <rect x="12" y="268" width="286" height="22" rx="2" fill="url(#din-metal)" stroke="#64748b" stroke-width="0.6"/>
+                        <rect x="12" y="274" width="286" height="10" fill="#64748b" opacity="0.35"/>
+
+                        <!-- KABEL INPUT PLN (R, S, T, N) -->
+                        <g stroke-width="3" fill="none" stroke-linecap="round">
+                            <path d="M 34 14 L 34 38" stroke="#dc2626" class="wire-energized" style="color:#dc2626"/>
+                            <path d="M 55 14 L 55 38" stroke="#d97706" class="wire-energized" style="color:#d97706"/>
+                            <path d="M 76 14 L 76 38" stroke="#2563eb" class="wire-energized" style="color:#2563eb"/>
+                            <path d="M 97 14 L 97 38" stroke="#0284c7" class="wire-energized" style="color:#0284c7"/>
+                        </g>
+                        <text x="34" y="12" fill="#dc2626" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">R</text>
+                        <text x="55" y="12" fill="#b45309" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">S</text>
+                        <text x="76" y="12" fill="#1d4ed8" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">T</text>
+                        <text x="97" y="12" fill="#0369a1" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">N</text>
+
+                        <!-- ================= A. ELCB (PENGAMAN UTAMA) ================= -->
+                        <g transform="translate(18, 38)">
+                            <rect x="0" y="0" width="120" height="134" rx="4" fill="url(#breaker-body)" stroke="#475569" stroke-width="1.5"/>
+                            <line x1="22" y1="0" x2="22" y2="134" stroke="#cbd5e1" stroke-width="0.9"/>
+                            <line x1="44" y1="0" x2="44" y2="134" stroke="#cbd5e1" stroke-width="0.9"/>
+                            <line x1="66" y1="0" x2="66" y2="134" stroke="#cbd5e1" stroke-width="0.9"/>
+                            <line x1="88" y1="0" x2="88" y2="134" stroke="#cbd5e1" stroke-width="0.9"/>
+
+                            <!-- Sekrup -->
+                            <circle cx="11" cy="9" r="3.5" fill="#64748b"/><circle cx="33" cy="9" r="3.5" fill="#64748b"/>
+                            <circle cx="55" cy="9" r="3.5" fill="#64748b"/><circle cx="77" cy="9" r="3.5" fill="#64748b"/>
+                            <circle cx="11" cy="125" r="3.5" fill="#64748b"/><circle cx="33" cy="125" r="3.5" fill="#64748b"/>
+                            <circle cx="55" cy="125" r="3.5" fill="#64748b"/><circle cx="77" cy="125" r="3.5" fill="#64748b"/>
+
+                            <!-- Label ELCB -->
+                            <rect x="6" y="17" width="76" height="20" rx="2" fill="#0f172a"/>
+                            <text x="44" y="27" fill="#38bdf8" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">ELCB 4P 30mA</text>
+                            <text x="44" y="34" fill="#f8fafc" font-size="6.5" font-family="monospace" text-anchor="middle">PENGAMAN UTAMA</text>
+
+                            <!-- Tombol Fisik 'T' (Test Bocor) -->
+                            <g onclick="simulateLeakageTrip()" class="svg-clickable">
+                                <rect x="92" y="18" width="23" height="26" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+                                <text x="103.5" y="31" fill="#0f172a" font-size="11" font-family="monospace" font-weight="bold" text-anchor="middle">T</text>
+                                <text x="103.5" y="40" fill="#0f172a" font-size="6" font-family="sans-serif" font-weight="bold" text-anchor="middle">BOCOR</text>
+                            </g>
+
+                            <!-- Window Status -->
+                            <rect id="elcb-flag-win" x="34" y="43" width="20" height="9" rx="1.5" fill="#16a34a" stroke="#334155" stroke-width="1"/>
+                            <text id="elcb-flag-txt" x="44" y="50" fill="#ffffff" font-size="6.5" font-family="monospace" font-weight="bold" text-anchor="middle">OFF</text>
+
+                            <!-- Tuas Saklar ON/OFF -->
+                            <g onclick="toggleBreaker('elcb')" class="svg-clickable">
+                                <rect x="8" y="56" width="72" height="44" rx="3" fill="#334155"/>
+                                <g id="elcb-lever-grp" transform="translate(0, 15)">
+                                    <rect x="11" y="59" width="66" height="17" rx="3" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                                    <line x1="16" y1="67.5" x2="72" y2="67.5" stroke="#7dd3fc" stroke-width="1.5"/>
+                                </g>
+                                <text x="44" y="112" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">KLIK TUAS</text>
+                            </g>
+                        </g>
+
+                        <!-- KABEL DISTRIBUSI DARI ELCB KE MCB 3P & MCB 1P -->
+                        <g stroke-width="2.5" fill="none" stroke-linecap="round">
+                            <path d="M 29 172 L 29 184 L 164 184 L 164 22 L 191 22 L 191 38" stroke="#94a3b8" class="wire-main-r"/>
+                            <path d="M 51 172 L 51 189 L 169 189 L 169 27 L 221 27 L 221 38" stroke="#94a3b8" class="wire-main-s"/>
+                            <path d="M 73 172 L 73 194 L 174 194 L 174 32 L 251 32 L 251 38" stroke="#94a3b8" class="wire-main-t"/>
+                            <!-- Cabang ke MCB 1P Kontrol & Penerangan -->
+                            <path d="M 29 184 L 29 212" stroke="#94a3b8" class="wire-main-r"/>
+                            <path d="M 29 202 L 179 202 L 179 212" stroke="#94a3b8" class="wire-main-r"/>
+                            <!-- Netral ke Busbar Kanan -->
+                            <path d="M 95 172 L 95 207 L 294 207 L 294 334 L 306 334" stroke="#94a3b8" class="wire-main-n"/>
+                        </g>
+
+                        <!-- ================= B. MCB 3p (PENGAMAN RANGKAIAN DAYA) ================= -->
+                        <g transform="translate(176, 38)">
+                            <rect x="0" y="0" width="90" height="134" rx="4" fill="url(#breaker-body)" stroke="#475569" stroke-width="1.5"/>
+                            <line x1="30" y1="0" x2="30" y2="134" stroke="#cbd5e1" stroke-width="0.9"/>
+                            <line x1="60" y1="0" x2="60" y2="134" stroke="#cbd5e1" stroke-width="0.9"/>
+                            <circle cx="15" cy="9" r="3.5" fill="#64748b"/><circle cx="45" cy="9" r="3.5" fill="#64748b"/><circle cx="75" cy="9" r="3.5" fill="#64748b"/>
+                            <circle cx="15" cy="125" r="3.5" fill="#64748b"/><circle cx="45" cy="125" r="3.5" fill="#64748b"/><circle cx="75" cy="125" r="3.5" fill="#64748b"/>
+
+                            <rect x="6" y="17" width="78" height="20" rx="2" fill="#0f172a"/>
+                            <text x="45" y="27" fill="#38bdf8" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">MCB 3p</text>
+                            <text x="45" y="34" fill="#f8fafc" font-size="6.5" font-family="monospace" text-anchor="middle">RANGKAIAN DAYA</text>
+
+                            <rect id="mcb3p-flag-win" x="35" y="43" width="20" height="9" rx="1.5" fill="#16a34a" stroke="#334155" stroke-width="1"/>
+                            <text id="mcb3p-flag-txt" x="45" y="50" fill="#ffffff" font-size="6.5" font-family="monospace" font-weight="bold" text-anchor="middle">OFF</text>
+
+                            <g onclick="toggleBreaker('mcb3p')" class="svg-clickable">
+                                <rect x="8" y="56" width="74" height="44" rx="3" fill="#334155"/>
+                                <g id="mcb3p-lever-grp" transform="translate(0, 15)">
+                                    <rect x="11" y="59" width="68" height="17" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                                    <line x1="16" y1="67.5" x2="74" y2="67.5" stroke="#94a3b8" stroke-width="1.5"/>
+                                </g>
+                                <text x="45" y="112" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">KLIK TUAS</text>
+                            </g>
+                        </g>
+
+                        <!-- ================= C. MCB 1p (PENGAMAN RANGKAIAN KONTROL) ================= -->
+                        <g transform="translate(16, 212)">
+                            <rect x="0" y="0" width="114" height="118" rx="4" fill="url(#breaker-body)" stroke="#475569" stroke-width="1.5"/>
+                            <circle cx="13" cy="9" r="3.5" fill="#64748b"/>
+                            <circle cx="13" cy="109" r="3.5" fill="#64748b"/>
+
+                            <rect x="26" y="10" width="82" height="23" rx="2" fill="#064e3b"/>
+                            <text x="67" y="21" fill="#34d399" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">MCB 1p KONTROL</text>
+                            <text x="67" y="29" fill="#d1fae5" font-size="6.5" font-family="monospace" text-anchor="middle">RANGKAIAN KONTROL</text>
+
+                            <rect id="mcb1p-ctrl-flag-win" x="57" y="38" width="20" height="9" rx="1.5" fill="#16a34a" stroke="#334155" stroke-width="1"/>
+                            <text id="mcb1p-ctrl-flag-txt" x="67" y="45" fill="#ffffff" font-size="6.5" font-family="monospace" font-weight="bold" text-anchor="middle">OFF</text>
+
+                            <g onclick="toggleBreaker('mcb1p_ctrl')" class="svg-clickable">
+                                <rect x="33" y="51" width="68" height="42" rx="3" fill="#334155"/>
+                                <g id="mcb1p-ctrl-lever-grp" transform="translate(0, 14)">
+                                    <rect x="37" y="54" width="60" height="16" rx="3" fill="#059669" stroke="#065f46" stroke-width="1.5"/>
+                                    <line x1="42" y1="62" x2="92" y2="62" stroke="#6ee7b7" stroke-width="1.5"/>
+                                </g>
+                                <text x="67" y="104" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">KLIK TUAS</text>
+                            </g>
+                        </g>
+
+                        <!-- ================= D. MCB 1p (PENGAMAN INSTALASI PENERANGAN) ================= -->
+                        <g transform="translate(164, 212)">
+                            <rect x="0" y="0" width="118" height="118" rx="4" fill="url(#breaker-body)" stroke="#475569" stroke-width="1.5"/>
+                            <circle cx="15" cy="9" r="3.5" fill="#64748b"/>
+                            <circle cx="15" cy="109" r="3.5" fill="#64748b"/>
+
+                            <rect x="28" y="10" width="84" height="23" rx="2" fill="#451a03"/>
+                            <text x="70" y="21" fill="#fbbf24" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">MCB 1p LAMPU</text>
+                            <text x="70" y="29" fill="#fef3c7" font-size="6.5" font-family="monospace" text-anchor="middle">INST. PENERANGAN</text>
+
+                            <rect id="mcb1p-light-flag-win" x="60" y="38" width="20" height="9" rx="1.5" fill="#16a34a" stroke="#334155" stroke-width="1"/>
+                            <text id="mcb1p-light-flag-txt" x="70" y="45" fill="#ffffff" font-size="6.5" font-family="monospace" font-weight="bold" text-anchor="middle">OFF</text>
+
+                            <g onclick="toggleBreaker('mcb1p_light')" class="svg-clickable">
+                                <rect x="35" y="51" width="68" height="42" rx="3" fill="#334155"/>
+                                <g id="mcb1p-light-lever-grp" transform="translate(0, 14)">
+                                    <rect x="39" y="54" width="60" height="16" rx="3" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+                                    <line x1="44" y1="62" x2="94" y2="62" stroke="#fde68a" stroke-width="1.5"/>
+                                </g>
+                                <text x="69" y="104" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">KLIK TUAS</text>
+                            </g>
+                        </g>
+
+                        <!-- KABEL DAYA 3P KE TOR & KABEL KELUAR KE TENGAH / KANAN -->
+                        <g stroke-width="2.5" fill="none">
+                            <!-- MCB 3P ke pin atas TOR -->
+                            <path d="M 191 172 L 191 180 L 146 180 L 146 352 L 52 352 L 52 366" stroke="#94a3b8" class="wire-power-3p"/>
+                            <path d="M 221 172 L 221 184 L 151 184 L 151 356 L 90 356 L 90 366" stroke="#94a3b8" class="wire-power-3p"/>
+                            <path d="M 251 172 L 251 188 L 156 188 L 156 360 L 128 360 L 128 366" stroke="#94a3b8" class="wire-power-3p"/>
+                            <!-- Output Kontrol ke Zona Tengah -->
+                            <path d="M 29 330 L 29 344 L 306 344" stroke="#94a3b8" class="wire-ctrl-out"/>
+                            <!-- Output Penerangan ke Zona Kanan -->
+                            <path d="M 179 330 L 179 338 L 306 338" stroke="#94a3b8" class="wire-light-out"/>
+                        </g>
+
+                        <!-- ================= E. THERMAL OVERLOAD RELAY (TOR) ================= -->
+                        <g transform="translate(16, 366)">
+                            <rect x="0" y="0" width="278" height="130" rx="5" fill="url(#tor-body)" stroke="#334155" stroke-width="1.5"/>
+                            <!-- Pin Tembaga -->
+                            <rect x="32" y="-6" width="8" height="8" fill="#d97706"/>
+                            <rect x="70" y="-6" width="8" height="8" fill="#d97706"/>
+                            <rect x="108" y="-6" width="8" height="8" fill="#d97706"/>
+
+                            <text x="12" y="18" fill="#fb923c" font-size="10" font-family="monospace" font-weight="bold">THERMAL OVERLOAD RELAY (TOR)</text>
+                            <text x="12" y="30" fill="#cbd5e1" font-size="7.5" font-family="monospace">Deteksi Beban Lebih Motor 3p (Setting 9.0A)</text>
+
+                            <!-- Dial Ampere -->
+                            <g transform="translate(36, 74)">
+                                <circle cx="0" cy="0" r="24" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+                                <circle cx="0" cy="0" r="15" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+                                <line x1="-9" y1="-9" x2="9" y2="9" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                                <text x="0" y="35" fill="#f1f5f9" font-size="7" font-family="monospace" text-anchor="middle">DIAL 7-10A</text>
+                            </g>
+
+                            <!-- Status Kontak Bantu -->
+                            <g transform="translate(74, 46)">
+                                <rect x="0" y="0" width="82" height="58" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+                                <text x="41" y="15" fill="#94a3b8" font-size="7.5" font-family="monospace" text-anchor="middle">KONTAK BANTU</text>
+                                <text id="tor-nc-txt" x="41" y="32" fill="#34d399" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">95-96: CLOSE</text>
+                                <text id="tor-no-txt" x="41" y="48" fill="#94a3b8" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">97-98: OPEN</text>
+                            </g>
+
+                            <!-- Tombol Fisik TEST (Simulasi Beban Lebih) -->
+                            <g onclick="triggerOverload()" class="svg-clickable" transform="translate(166, 44)">
+                                <rect x="0" y="0" width="50" height="62" rx="4" fill="#450a0a" stroke="#ef4444" stroke-width="1.2"/>
+                                <circle cx="25" cy="25" r="14" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5" class="btn-cap"/>
+                                <text x="25" y="28" fill="#fff" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">TEST</text>
+                                <text x="25" y="52" fill="#fca5a5" font-size="6.5" font-family="sans-serif" font-weight="bold" text-anchor="middle">OVERLOAD</text>
+                            </g>
+
+                            <!-- Tombol Fisik RESET -->
+                            <g onclick="resetOverload()" class="svg-clickable" transform="translate(222, 44)">
+                                <rect x="0" y="0" width="50" height="62" rx="4" fill="#082f49" stroke="#38bdf8" stroke-width="1.2"/>
+                                <circle id="tor-reset-btn-cap" cx="25" cy="25" r="14" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5" class="btn-cap"/>
+                                <text x="25" y="28" fill="#fff" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">RESET</text>
+                                <text id="tor-reset-sub" x="25" y="52" fill="#7dd3fc" font-size="6.5" font-family="sans-serif" font-weight="bold" text-anchor="middle">NORMAL</text>
+                            </g>
+                        </g>
+
+                        <!-- Kabel Daya 3P Keluar dari TOR menuju Motor Crane (Tengah) -->
+                        <g stroke-width="2.5" fill="none">
+                            <path d="M 52 496 L 52 503 L 306 503" stroke="#94a3b8" class="wire-motor-u"/>
+                            <path d="M 90 496 L 90 506 L 306 506" stroke="#94a3b8" class="wire-motor-v"/>
+                            <path d="M 128 496 L 128 509 L 306 509" stroke="#94a3b8" class="wire-motor-w"/>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- ZONA TENGAH (5/12): MOTOR 3 PHASE, MESIN CRANE & PANEL KONTROL    -->
+            <!-- ================================================================= -->
+            <section class="col-span-5 module-zone border-x-0 p-1.5 flex flex-col min-h-0 relative z-10">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1 mb-1 shrink-0 bg-slate-100/80 px-1.5 py-0.5 rounded-t">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-3 rounded-sm bg-sky-600"></span>
+                        <h2 class="text-[10px] font-extrabold text-slate-900 uppercase tracking-wider">2. Mesin Crane 3 Phase & Kontrol</h2>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="crane-badge" class="px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-slate-200 text-slate-700 border border-slate-300">
+                            MOTOR DIAM (STOP)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 1 SVG TERPADU UNTUK OVERHEAD CRANE + MOTOR 3P + BOX PANEL KONTROL -->
+                <div class="flex-1 min-h-0 w-full bg-slate-100 rounded-md border border-slate-300 overflow-hidden">
+                    <svg viewBox="0 0 600 510" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
+                        <defs>
+                            <pattern id="workshop-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.9"/>
+                            </pattern>
+                            <pattern id="hazard-stripe" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                                <rect width="6" height="12" fill="#f59e0b"/>
+                                <rect x="6" width="6" height="12" fill="#1e293b"/>
+                            </pattern>
+                        </defs>
+
+                        <!-- ================= BAGIAN ATAS: OVERHEAD CRANE & MOTOR 3 PHASE ================= -->
+                        <g transform="translate(0, 0)">
+                            <rect x="4" y="4" width="592" height="242" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                            <rect x="4" y="4" width="592" height="242" rx="6" fill="url(#workshop-grid)"/>
+
+                            <!-- Saluran Kabel Masuk dari Panel Kiri -->
+                            <path d="M 0 18 L 440 18 L 440 155" fill="none" stroke="#94a3b8" stroke-width="2" class="wire-motor-u"/>
+                            <path d="M 0 22 L 436 22 L 436 159" fill="none" stroke="#94a3b8" stroke-width="2" class="wire-motor-v"/>
+                            <path d="M 0 26 L 432 26 L 432 163" fill="none" stroke="#94a3b8" stroke-width="2" class="wire-motor-w"/>
+                            <!-- Jalur Kontrol 1P masuk ke Panel Kontrol -->
+                            <path d="M 0 248 L 24 248 L 24 260" fill="none" stroke="#94a3b8" stroke-width="2.5" class="wire-ctrl-out"/>
+                            <!-- Jalur Penerangan 1P & N melintas rapi ke Zona Kanan -->
+                            <path d="M 0 253 L 600 253" fill="none" stroke="#94a3b8" stroke-width="2" class="wire-light-out"/>
+                            <path d="M 0 257 L 600 257" fill="none" stroke="#94a3b8" stroke-width="2" class="wire-main-n"/>
+
+                            <!-- Tiang Kolom Baja & Lantai Workshop -->
+                            <rect x="14" y="34" width="16" height="196" fill="#94a3b8" stroke="#64748b"/>
+                            <rect x="570" y="34" width="16" height="196" fill="#94a3b8" stroke="#64748b"/>
+                            <rect x="4" y="230" width="592" height="14" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8"/>
+
+                            <!-- Girder Rel Utama Crane -->
+                            <rect x="12" y="40" width="576" height="22" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
+                            <rect x="16" y="56" width="568" height="5" fill="url(#hazard-stripe)"/>
+
+                            <!-- Limit Switch Kiri (LS-L) & Kanan (LS-R) -->
+                            <g transform="translate(34, 28)">
+                                <rect x="0" y="0" width="16" height="11" rx="2" fill="#dc2626" stroke="#7f1d1d"/>
+                                <line x1="16" y1="5" x2="23" y2="11" stroke="#334155" stroke-width="2"/>
+                                <text x="8" y="-3" fill="#334155" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">LS-L</text>
+                            </g>
+                            <g transform="translate(550, 28)">
+                                <rect x="0" y="0" width="16" height="11" rx="2" fill="#dc2626" stroke="#7f1d1d"/>
+                                <line x1="0" y1="5" x2="-7" y2="11" stroke="#334155" stroke-width="2"/>
+                                <text x="8" y="-3" fill="#334155" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">LS-R</text>
+                            </g>
+
+                            <!-- Panah Arah Pergerakan Crane -->
+                            <g id="visual-arrow-left" opacity="0.2" transform="translate(72, 118)">
+                                <path d="M 48 0 L 18 0 L 18 -10 L -10 8 L 18 26 L 18 16 L 48 16 Z" fill="#d97706"/>
+                                <text x="19" y="38" fill="#b45309" font-size="9.5" font-family="monospace" font-weight="bold" text-anchor="middle">REVERSE (KIRI)</text>
+                            </g>
+                            <g id="visual-arrow-right" opacity="0.2" transform="translate(335, 118)">
+                                <path d="M -10 0 L 20 0 L 20 -10 L 48 8 L 20 26 L 20 16 L -10 16 Z" fill="#16a34a"/>
+                                <text x="19" y="38" fill="#15803d" font-size="9.5" font-family="monospace" font-weight="bold" text-anchor="middle">FORWARD (KANAN)</text>
+                            </g>
+
+                            <!-- TROLI OVERHEAD CRANE BERGERAK -->
+                            <g id="crane-trolley-unit" transform="translate(245, 33)">
+                                <!-- Roda Troli -->
+                                <circle cx="16" cy="7" r="6" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+                                <circle cx="16" cy="7" r="2" fill="#f8fafc"/>
+                                <circle cx="74" cy="7" r="6" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+                                <circle cx="74" cy="7" r="2" fill="#f8fafc"/>
+                                <!-- Bodi Hoist -->
+                                <rect x="6" y="13" width="78" height="32" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                                <rect x="14" y="18" width="62" height="14" rx="2" fill="#0f172a"/>
+                                <text x="45" y="28" fill="#38bdf8" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">HOIST 380V</text>
+
+                                <!-- Tali Baja & Hook -->
+                                <line x1="38" y1="45" x2="38" y2="104" stroke="#334155" stroke-width="2" stroke-dasharray="3,1"/>
+                                <line x1="52" y1="45" x2="52" y2="104" stroke="#334155" stroke-width="2" stroke-dasharray="3,1"/>
+                                <rect x="33" y="102" width="24" height="14" rx="3" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/>
+                                <path d="M 45 116 C 45 125, 54 125, 54 131 C 54 138, 39 138, 38 130" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+
+                                <!-- Beban Angkat -->
+                                <rect x="12" y="137" width="66" height="48" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                                <line x1="25" y1="142" x2="25" y2="180" stroke="#1e293b" stroke-width="3"/>
+                                <line x1="45" y1="142" x2="45" y2="180" stroke="#1e293b" stroke-width="3"/>
+                                <line x1="65" y1="142" x2="65" y2="180" stroke="#1e293b" stroke-width="3"/>
+                                <text x="45" y="164" fill="#ffffff" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">BEBAN 2.5T</text>
+                            </g>
+
+                            <!-- MOTOR LISTRIK 3 PHASE REALISTIS (KANAN BAWAH WORKSHOP) -->
+                            <g transform="translate(425, 146)">
+                                <rect x="0" y="0" width="142" height="78" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+                                <!-- Bodi Motor Bersirip -->
+                                <rect x="10" y="18" width="54" height="42" rx="4" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2"/>
+                                <line x1="16" y1="24" x2="58" y2="24" stroke="#93c5fd" stroke-width="1.5"/>
+                                <line x1="16" y1="30" x2="58" y2="30" stroke="#93c5fd" stroke-width="1.5"/>
+                                <line x1="16" y1="36" x2="58" y2="36" stroke="#93c5fd" stroke-width="1.5"/>
+                                <line x1="16" y1="42" x2="58" y2="42" stroke="#93c5fd" stroke-width="1.5"/>
+                                <line x1="16" y1="48" x2="58" y2="48" stroke="#93c5fd" stroke-width="1.5"/>
+                                <rect x="25" y="9" width="24" height="9" rx="1.5" fill="#334155" stroke="#0f172a"/>
+                                <text x="37" y="16" fill="#fff" font-size="6" font-family="monospace" text-anchor="middle">U V W</text>
+
+                                <!-- Poros & Kipas Motor Berputar -->
+                                <g transform="translate(104, 38)">
+                                    <circle cx="0" cy="0" r="25" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+                                    <g id="motor-shaft-wheel">
+                                        <circle cx="0" cy="0" r="15" fill="#0284c7" fill-opacity="0.3" stroke="#38bdf8" stroke-width="2"/>
+                                        <line x1="0" y1="-16" x2="0" y2="16" stroke="#38bdf8" stroke-width="2.5"/>
+                                        <line x1="-16" y1="0" x2="16" y2="0" stroke="#38bdf8" stroke-width="2.5"/>
+                                        <circle cx="0" cy="0" r="4" fill="#f8fafc"/>
+                                    </g>
+                                </g>
+                                <text x="71" y="73" fill="#334155" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle" id="motor-telemetry-svg">0 RPM • 0.0A</text>
+                            </g>
+                        </g>
+
+                        <!-- ================= BAGIAN BAWAH: BOX PANEL KONTROL CRANE (RAL 7035) ================= -->
+                        <g transform="translate(4, 260)">
+                            <rect x="0" y="0" width="592" height="246" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                            <circle cx="11" cy="11" r="3" fill="#64748b"/><circle cx="581" cy="11" r="3" fill="#64748b"/>
+                            <circle cx="11" cy="235" r="3" fill="#64748b"/><circle cx="581" cy="235" r="3" fill="#64748b"/>
+
+                            <!-- BARIS ATAS: 4 LAMPU INDIKATOR (H1, H2, H3, H4) -->
+                            <rect x="16" y="12" width="372" height="84" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                            <text x="202" y="25" fill="#334155" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">LAMPU INDIKATOR (H1, H2, H3, H4)</text>
+
+                            <!-- H1: Forward -->
+                            <g transform="translate(60, 56)">
+                                <circle cx="0" cy="0" r="19" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                                <circle id="svg-lamp-h1" cx="0" cy="0" r="14" fill="#14532d"/>
+                                <ellipse cx="-4" cy="-4" rx="4" ry="2.5" fill="#ffffff" opacity="0.45" transform="rotate(-30 -4 -4)"/>
+                                <text x="0" y="32" fill="#15803d" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">H1: FORWARD</text>
+                            </g>
+
+                            <!-- H2: Reverse -->
+                            <g transform="translate(154, 56)">
+                                <circle cx="0" cy="0" r="19" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                                <circle id="svg-lamp-h2" cx="0" cy="0" r="14" fill="#78350f"/>
+                                <ellipse cx="-4" cy="-4" rx="4" ry="2.5" fill="#ffffff" opacity="0.45" transform="rotate(-30 -4 -4)"/>
+                                <text x="0" y="32" fill="#b45309" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">H2: REVERSE</text>
+                            </g>
+
+                            <!-- H3: Emergency Stop -->
+                            <g transform="translate(248, 56)">
+                                <circle cx="0" cy="0" r="19" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                                <circle id="svg-lamp-h3" cx="0" cy="0" r="14" fill="#7f1d1d"/>
+                                <ellipse cx="-4" cy="-4" rx="4" ry="2.5" fill="#ffffff" opacity="0.45" transform="rotate(-30 -4 -4)"/>
+                                <text x="0" y="32" fill="#b91c1c" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">H3: E-STOP</text>
+                            </g>
+
+                            <!-- H4: Emergency Stop & Beban Lebih (TOR) -->
+                            <g transform="translate(342, 56)">
+                                <circle cx="0" cy="0" r="19" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                                <circle id="svg-lamp-h4" cx="0" cy="0" r="14" fill="#7f1d1d"/>
+                                <ellipse cx="-4" cy="-4" rx="4" ry="2.5" fill="#ffffff" opacity="0.45" transform="rotate(-30 -4 -4)"/>
+                                <text x="0" y="32" fill="#c2410c" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">H4: E-STOP/TOR</text>
+                            </g>
+
+                            <!-- BARIS BAWAH KIRI: 3 PUSHBUTTON (FORWARD, STOP, REVERSE) -->
+                            <rect x="16" y="104" width="268" height="128" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+                            <text x="150" y="118" fill="#0369a1" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">PUSHBUTTON (INTERLOCK: STOP DULU)</text>
+
+                            <!-- Pushbutton Forward -->
+                            <g onclick="pressForward()" class="svg-clickable" transform="translate(62, 166)">
+                                <circle cx="0" cy="0" r="28" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+                                <circle cx="0" cy="0" r="21" fill="#16a34a" stroke="#86efac" stroke-width="1.5" class="btn-cap"/>
+                                <text x="0" y="3" fill="#ffffff" font-size="9" font-family="sans-serif" font-weight="800" text-anchor="middle" class="btn-cap">FWD</text>
+                                <text x="0" y="46" fill="#15803d" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">FORWARD</text>
+                            </g>
+
+                            <!-- Pushbutton Stop -->
+                            <g onclick="pressStop()" class="svg-clickable" transform="translate(150, 166)">
+                                <circle cx="0" cy="0" r="28" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+                                <circle cx="0" cy="0" r="21" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5" class="btn-cap"/>
+                                <text x="0" y="3" fill="#ffffff" font-size="9" font-family="sans-serif" font-weight="800" text-anchor="middle" class="btn-cap">STOP</text>
+                                <text x="0" y="46" fill="#b91c1c" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">STOP</text>
+                            </g>
+
+                            <!-- Pushbutton Reverse -->
+                            <g onclick="pressReverse()" class="svg-clickable" transform="translate(238, 166)">
+                                <circle cx="0" cy="0" r="28" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+                                <circle cx="0" cy="0" r="21" fill="#d97706" stroke="#fde047" stroke-width="1.5" class="btn-cap"/>
+                                <text x="0" y="3" fill="#ffffff" font-size="9" font-family="sans-serif" font-weight="800" text-anchor="middle" class="btn-cap">REV</text>
+                                <text x="0" y="46" fill="#b45309" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">REVERSE</text>
+                            </g>
+
+                            <!-- TOMBOL JAMUR EMERGENCY STOP -->
+                            <g onclick="toggleEmergencyStop()" class="svg-clickable" transform="translate(340, 168)">
+                                <rect x="-46" y="-64" width="92" height="128" rx="6" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                                <text x="0" y="-49" fill="#0f172a" font-size="8" font-family="sans-serif" font-weight="900" text-anchor="middle">EMERGENCY</text>
+                                <text x="0" y="-39" fill="#0f172a" font-size="8" font-family="sans-serif" font-weight="900" text-anchor="middle">STOP</text>
+
+                                <circle cx="0" cy="6" r="32" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+                                <g id="estop-mushroom-head">
+                                    <circle cx="0" cy="6" r="27" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                                    <circle cx="0" cy="6" r="20" fill="none" stroke="#fca5a5" stroke-width="1" stroke-dasharray="6,4"/>
+                                    <text id="estop-cap-txt" x="0" y="9" fill="#ffffff" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">TEKAN</text>
+                                </g>
+                                <text id="estop-bottom-lbl" x="0" y="54" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">NORMAL (OFF)</text>
+                            </g>
+
+                            <!-- TIMER RELAY (TDR) PILIHAN WAKTU KEDIP H3 & H4 -->
+                            <g transform="translate(396, 12)">
+                                <rect x="0" y="0" width="182" height="220" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                                <text x="91" y="17" fill="#b45309" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">TIMER E-STOP (H3 & H4)</text>
+                                <text x="91" y="29" fill="#475569" font-size="7" font-family="monospace" text-anchor="middle">Waktu Kedip Bergantian (Detik)</text>
+
+                                <!-- Layar Digital Timer -->
+                                <rect x="26" y="36" width="130" height="28" rx="4" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
+                                <text id="tdr-digital-screen" x="91" y="55" fill="#f87171" font-size="14" font-family="monospace" font-weight="bold" text-anchor="middle">1 DETIK</text>
+
+                                <!-- 11 Tombol Pilihan Waktu (0,2 ; 0,4 ; 0,6 ; 0,8 ; 1 ; 2 ; 4 ; 6 ; 8 ; 10 ; 12) -->
+                                <g id="tdr-preset-buttons" transform="translate(8, 72)"></g>
+
+                                <!-- Status Kontaktor K1 & K2 -->
+                                <line x1="10" y1="184" x2="172" y2="184" stroke="#cbd5e1" stroke-width="1"/>
+                                <text id="k1-svg-status" x="48" y="204" fill="#475569" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">K1(FWD): OFF</text>
+                                <text id="k2-svg-status" x="134" y="204" fill="#475569" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">K2(REV): OFF</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- ZONA KANAN (4/12): INSTALASI PENERANGAN & STOPKONTAK PERKAKAS     -->
+            <!-- ================================================================= -->
+            <section class="col-span-4 module-zone rounded-r-lg p-1.5 flex flex-col min-h-0 relative z-10">
+                <div class="flex items-center justify-between border-b border-slate-300 pb-1 mb-1 shrink-0 bg-slate-100/80 px-1.5 py-0.5 rounded-t">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-3 rounded-sm bg-emerald-600"></span>
+                        <h2 class="text-[10px] font-extrabold text-slate-900 uppercase tracking-wider">3. Penerangan & Stopkontak Utilitas</h2>
+                    </div>
+                    <span id="light-circuit-badge" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-red-100 text-red-700 border border-red-300">
+                        220V OFF
+                    </span>
+                </div>
+
+                <div class="flex-1 min-h-0 w-full bg-slate-100 rounded-md border border-slate-300 overflow-hidden">
+                    <svg viewBox="0 0 430 510" preserveAspectRatio="xMidYMid meet" class="w-full h-full">
+                        <defs>
+                            <radialGradient id="lamp-warm-glow" cx="50%" cy="18%" r="78%">
+                                <stop offset="0%" stop-color="#fde047" stop-opacity="0.75"/>
+                                <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Pipa Konduit dari Zona Tengah (MCB 1p Penerangan) -->
+                        <path d="M 0 24 L 95 24 L 95 68" fill="none" stroke="#94a3b8" stroke-width="5"/>
+                        <path d="M 95 24 L 320 24 L 320 68" fill="none" stroke="#94a3b8" stroke-width="5"/>
+                        <path d="M 95 24 L 95 256 L 55 256" fill="none" stroke="#94a3b8" stroke-width="5"/>
+                        <path d="M 95 256 L 95 385 L 55 385" fill="none" stroke="#94a3b8" stroke-width="5"/>
+
+                        <!-- Kabel Fasa Aktif -->
+                        <path id="wire-conduit-main" d="M 0 24 L 95 24 L 95 385 L 55 385" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                        <path id="wire-conduit-sw1" d="M 95 24 L 95 68" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+                        <path id="wire-conduit-sw2" d="M 95 24 L 320 24 L 320 68" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+
+                        <!-- ================= A. RUANG GENSET (LAMPU 1) ================= -->
+                        <g transform="translate(10, 44)">
+                            <rect x="0" y="0" width="200" height="178" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                            <!-- Cahaya Lampu Ruang Genset -->
+                            <rect id="glow-room-1" x="2" y="2" width="196" height="174" rx="5" fill="url(#lamp-warm-glow)" opacity="0"/>
+
+                            <text x="10" y="17" fill="#0f172a" font-size="9" font-family="monospace" font-weight="bold">RUANG GENSET</text>
+
+                            <!-- Fitting & Bohlam Lampu 1 -->
+                            <g transform="translate(86, 20)">
+                                <rect x="-8" y="0" width="16" height="8" rx="1.5" fill="#475569"/>
+                                <circle id="bulb-1-glass" cx="0" cy="17" r="11" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+                            </g>
+
+                            <!-- Unit Mesin Genset -->
+                            <g transform="translate(22, 64)">
+                                <rect x="0" y="82" width="156" height="8" rx="2" fill="#64748b"/>
+                                <path d="M 66 20 L 66 4 L 98 4" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="8" y="20" width="140" height="62" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1.2"/>
+                                <line x1="20" y1="28" x2="20" y2="74" stroke="#0f172a" stroke-width="3"/>
+                                <line x1="28" y1="28" x2="28" y2="74" stroke="#0f172a" stroke-width="3"/>
+                                <line x1="36" y1="28" x2="36" y2="74" stroke="#0f172a" stroke-width="3"/>
+                                <rect x="106" y="28" width="32" height="26" rx="2" fill="#0f172a" stroke="#475569"/>
+                                <circle cx="114" cy="36" r="2.2" fill="#22c55e"/>
+                                <circle cx="123" cy="36" r="2.2" fill="#eab308"/>
+                                <text x="78" y="72" fill="#ffffff" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">GENSET 250 kVA</text>
+                            </g>
+                            <text id="txt-lamp-1" x="100" y="169" fill="#475569" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">LAMPU 1: PADAM</text>
+                        </g>
+
+                        <!-- ================= B. RUANG POMPA KEBAKARAN (LAMPU 2) ================= -->
+                        <g transform="translate(220, 44)">
+                            <rect x="0" y="0" width="200" height="178" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                            <!-- Cahaya Lampu Ruang Pompa Kebakaran -->
+                            <rect id="glow-room-2" x="2" y="2" width="196" height="174" rx="5" fill="url(#lamp-warm-glow)" opacity="0"/>
+
+                            <text x="10" y="17" fill="#0f172a" font-size="9" font-family="monospace" font-weight="bold">RUANG POMPA KEBAKARAN</text>
+
+                            <!-- Fitting & Bohlam Lampu 2 -->
+                            <g transform="translate(100, 20)">
+                                <rect x="-8" y="0" width="16" height="8" rx="1.5" fill="#475569"/>
+                                <circle id="bulb-2-glass" cx="0" cy="17" r="11" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+                            </g>
+
+                            <!-- Unit Pompa Kebakaran & Pipa Merah -->
+                            <g transform="translate(20, 64)">
+                                <rect x="0" y="82" width="160" height="8" rx="2" fill="#64748b"/>
+                                <rect x="10" y="38" width="58" height="44" rx="4" fill="#dc2626" stroke="#991b1b" stroke-width="1.2"/>
+                                <rect x="68" y="52" width="18" height="14" fill="#64748b"/>
+                                <circle cx="112" cy="58" r="24" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.5"/>
+                                <circle cx="112" cy="58" r="10" fill="#7f1d1d"/>
+                                <rect x="105" y="10" width="14" height="24" fill="#ef4444"/>
+                                <circle cx="135" cy="18" r="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="135" y1="18" x2="139" y2="14" stroke="#dc2626" stroke-width="1.5"/>
+                                <text x="39" y="64" fill="#ffffff" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">POMPA PMK</text>
+                            </g>
+                            <text id="txt-lamp-2" x="100" y="169" fill="#475569" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">LAMPU 2: PADAM</text>
+                        </g>
+
+                        <!-- ================= C. SAKLAR SERI (2 TOMBOL JUNGKIT) ================= -->
+                        <g transform="translate(10, 232)">
+                            <rect x="0" y="0" width="148" height="114" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                            <text x="74" y="15" fill="#b45309" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">SAKLAR SERI</text>
+
+                            <rect x="24" y="24" width="100" height="72" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+
+                            <!-- Tombol Jungkit 1 (Ruang Genset) -->
+                            <g onclick="toggleSeriesSwitch(1)" class="svg-clickable" transform="translate(30, 30)">
+                                <rect id="rocker-1-bg" x="0" y="0" width="42" height="60" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+                                <line x1="4" y1="30" x2="38" y2="30" stroke="#94a3b8" stroke-width="1"/>
+                                <circle id="rocker-1-ind" cx="21" cy="46" r="3" fill="#64748b"/>
+                                <text x="21" y="20" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">L1</text>
+                            </g>
+
+                            <!-- Tombol Jungkit 2 (Ruang Pompa) -->
+                            <g onclick="toggleSeriesSwitch(2)" class="svg-clickable" transform="translate(76, 30)">
+                                <rect id="rocker-2-bg" x="0" y="0" width="42" height="60" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+                                <line x1="4" y1="30" x2="38" y2="30" stroke="#94a3b8" stroke-width="1"/>
+                                <circle id="rocker-2-ind" cx="21" cy="46" r="3" fill="#64748b"/>
+                                <text x="21" y="20" fill="#0f172a" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">L2</text>
+                            </g>
+                            <text x="74" y="108" fill="#475569" font-size="7" font-family="monospace" text-anchor="middle">L1: Genset • L2: Pompa</text>
+                        </g>
+
+                        <!-- ================= D. STOPKONTAK 220V & STEKER PERKAKAS ================= -->
+                        <g transform="translate(168, 232)">
+                            <rect x="0" y="0" width="252" height="114" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                            <text x="126" y="15" fill="#0369a1" font-size="8.5" font-family="monospace" font-weight="bold" text-anchor="middle">STOPKONTAK 220V & STEKER</text>
+
+                            <!-- Sub-SVG Stopkontak Terbenam (Recessed Safety Socket) & Steker Presisi -->
+                            <svg id="outlet-svg" x="6" y="18" width="162" height="88" viewBox="0 0 210 92">
+                                <!-- Rumah Stopkontak Dinding dengan Rongga Terbenam (Recessed Schuko Cavity x=18..54) -->
+                                <g id="outlet-group">
+                                    <!-- Bingkai Luar Stopkontak -->
+                                    <rect x="4" y="8" width="66" height="76" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+                                    <!-- Bibir Luar Soket (Flange Seat di tepi kanan x=54) -->
+                                    <circle id="outlet-socket-ring" cx="35" cy="46" r="24" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.8"/>
+                                    <!-- Rongga Terbenam (Recessed Safety Cavity) -->
+                                    <circle cx="35" cy="46" r="19" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+                                    <!-- Klip Grounding Atas & Bawah -->
+                                    <rect x="31" y="25" width="8" height="3.2" rx="0.8" fill="#d97706"/>
+                                    <rect x="31" y="63.8" width="8" height="3.2" rx="0.8" fill="#d97706"/>
+                                    <!-- Alur Pemandu Samping -->
+                                    <rect x="17" y="42" width="2.5" height="8" rx="1" fill="#94a3b8"/>
+                                    <rect x="50.5" y="42" width="2.5" height="8" rx="1" fill="#94a3b8"/>
+
+                                    <!-- Busur Indikator Terkunci Aman di Bibir Kanan Soket -->
+                                    <path id="outlet-contact-arc" d="M 52 29 A 23 23 0 0 1 52 63" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" opacity="0"/>
+
+                                    <!-- Dua Lubang Stopkontak Sejajar Vertikal pada cx="35", cy="37" (L) & cy="55" (N) -->
+                                    <circle cx="35" cy="37" r="4.2" fill="#0f172a"/>
+                                    <circle cx="35" cy="55" r="4.2" fill="#0f172a"/>
+
+                                    <!-- Cincin Indikator Kontak Hijau di Sekeliling Kedua Lubang -->
+                                    <circle id="hole-ring-top" cx="35" cy="37" r="5.6" fill="none" stroke="#10b981" stroke-width="1.8" opacity="0"/>
+                                    <circle id="hole-ring-bot" cx="35" cy="55" r="5.6" fill="none" stroke="#10b981" stroke-width="1.8" opacity="0"/>
+                                </g>
+
+                                <!-- Petunjuk Visual Panah Masuk Saat Terlepas -->
+                                <g id="plug-insert-hint" opacity="1">
+                                    <path d="M 80 46 L 64 46 M 68 42.5 L 63.5 46 L 68 49.5" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </g>
+
+                                <!-- Kabel Fleksibel Power Tools (Terhubung Mulus ke Ujung Boot Belakang Steker) -->
+                                <path id="plug-cord" d="M 148 46 C 174 46, 184 68, 206 68" fill="none" stroke="#64748b" stroke-width="3.6" stroke-linecap="round"/>
+
+                                <!-- Steker Kabel (Klik untuk Membenamkan Kepala Steker Penuh ke Dalam Rongga Stopkontak) -->
+                                <!-- Unplugged: translate(104, 46) -->
+                                <!-- Plugged:   translate(53, 46) -> pin & selongsong depan (-18..0) masuk terbenam ke dalam rongga soket (x=35..53), flensa luar (x=1..12) merapat presisi di bibir soket x=54 -->
+                                <g id="plug-assembly" onclick="togglePlugConnection()" class="svg-clickable" transform="translate(104, 46)" style="transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);">
+                                    <!-- Kedua Pin Kuningan (tertanam penuh di dalam rongga soket saat terhubung) -->
+                                    <g id="plug-brass-pins">
+                                        <!-- Pin Atas (Fasa L, pusat y=-9 -> global cy=37) -->
+                                        <rect x="-18" y="-11.3" width="14" height="4.6" rx="2.3" fill="#eab308" stroke="#854d0e" stroke-width="0.6"/>
+                                        <circle cx="-15.5" cy="-9" r="1" fill="#fef08a"/>
+                                        <!-- Pin Bawah (Netral N, pusat y=+9 -> global cy=55) -->
+                                        <rect x="-18" y="6.7" width="14" height="4.6" rx="2.3" fill="#eab308" stroke="#854d0e" stroke-width="0.6"/>
+                                        <circle cx="-15.5" cy="9" r="1" fill="#fef08a"/>
+                                    </g>
+                                    <!-- Selongsong Kepala Terbenam (Masuk ke dalam rongga pelindung soket sehingga 0% logam terbuka) -->
+                                    <rect x="-6" y="-16" width="7" height="32" rx="2" fill="#020617" stroke="#334155" stroke-width="0.8"/>
+                                    <!-- Kerah Flensa Luar Steker (x=1..12, merapat presisi pada bibir luar soket x=54) -->
+                                    <rect x="1" y="-18" width="11" height="36" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+                                    <!-- Bodi Utama Steker -->
+                                    <rect x="10" y="-19" width="24" height="38" rx="5" fill="#1e293b" stroke="#0284c7" stroke-width="1.5"/>
+                                    <line x1="16" y1="-13" x2="16" y2="13" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+                                    <line x1="22" y1="-13" x2="22" y2="13" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+                                    <line x1="28" y1="-13" x2="28" y2="13" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+                                    <!-- Strain-Relief Boot Belakang (Ujung kanan di x=44, y=0 -> global y=46) -->
+                                    <rect x="34" y="-7" width="10" height="14" rx="2" fill="#475569"/>
+                                </g>
+                            </svg>
+
+                            <!-- Tombol Visual Colok/Cabut -->
+                            <g onclick="togglePlugConnection()" class="svg-clickable" transform="translate(170, 28)">
+                                <rect id="plug-btn-box" x="0" y="0" width="72" height="30" rx="4" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+                                <text id="plug-btn-txt" x="36" y="18" fill="#ffffff" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">COLOK STEKER</text>
+                            </g>
+                            <text id="socket-watt-svg" x="206" y="78" fill="#334155" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">0W • 0.0A</text>
+                            <text id="plug-status-sub" x="206" y="92" fill="#64748b" font-size="7" font-family="monospace" text-anchor="middle">Status: Steker Terlepas</text>
+                        </g>
+
+                        <!-- ================= E. POWER TOOLS (GERINDA / BOR LISTRIK) ================= -->
+                        <g transform="translate(10, 356)">
+                            <rect x="0" y="0" width="410" height="144" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                            <text x="14" y="17" fill="#0f172a" font-size="8.5" font-family="monospace" font-weight="bold">POWER TOOLS (KLIK PELATUK / TRIGGER)</text>
+
+                            <!-- Pilihan Power Tools: Gerinda vs Bor Listrik -->
+                            <g onclick="selectTool('grinder')" class="svg-clickable" transform="translate(248, 6)">
+                                <rect id="tab-grinder-bg" x="0" y="0" width="76" height="19" rx="3" fill="#0284c7"/>
+                                <text id="tab-grinder-txt" x="38" y="13" fill="#ffffff" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">GERINDA 850W</text>
+                            </g>
+                            <g onclick="selectTool('drill')" class="svg-clickable" transform="translate(328, 6)">
+                                <rect id="tab-drill-bg" x="0" y="0" width="72" height="19" rx="3" fill="#e2e8f0" stroke="#94a3b8"/>
+                                <text id="tab-drill-txt" x="36" y="13" fill="#334155" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">BOR 600W</text>
+                            </g>
+
+                            <!-- VISUAL GERINDA TANGAN -->
+                            <g id="visual-grinder-unit" transform="translate(32, 38)">
+                                <!-- Posisi Pusat Poros Gerinda tetap di (48, 48) -->
+                                <g transform="translate(48, 48)">
+                                    <!-- Piringan Gerinda Berputar di Tempat (Poros 0,0) -->
+                                    <g id="grinder-blade-wheel">
+                                        <circle cx="0" cy="0" r="32" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                                        <circle cx="0" cy="0" r="28" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8,5"/>
+                                        <circle cx="0" cy="0" r="19" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>
+                                        <line x1="-26" y1="0" x2="26" y2="0" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+                                        <line x1="0" y1="-26" x2="0" y2="26" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+                                        <line x1="-18" y1="-18" x2="18" y2="18" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/>
+                                        <line x1="-18" y1="18" x2="18" y2="-18" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/>
+                                    </g>
+                                    <!-- Guard Pelindung & Baut Pengunci Diam di Pusat Poros (Safety Guard) -->
+                                    <path d="M -34 0 A 34 34 0 0 1 34 0" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M -33 0 A 33 33 0 0 1 33 0" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,3"/>
+                                    <circle cx="0" cy="0" r="7.5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                                    <circle cx="0" cy="0" r="3" fill="#334155"/>
+                                </g>
+                                <rect x="46" y="26" width="38" height="34" rx="4" fill="#64748b" stroke="#334155"/>
+                                <rect x="84" y="30" width="138" height="28" rx="5" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                                <text x="153" y="47" fill="#ffffff" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">GERINDA TANGAN 850W</text>
+
+                                <!-- Pelatuk Trigger Gerinda -->
+                                <g onclick="toggleToolTrigger()" class="svg-clickable" transform="translate(116, 58)">
+                                    <rect id="grinder-trig-bg" x="0" y="0" width="74" height="24" rx="4" fill="#e2e8f0" stroke="#0284c7" stroke-width="1.5"/>
+                                    <text id="grinder-trig-txt" x="37" y="15" fill="#0369a1" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">TRIGGER: OFF</text>
+                                </g>
+
+                                <!-- Percikan Api di Tepi Bawah-Kiri Piringan -->
+                                <g id="grinder-spark-fx" class="hidden spark-anim" transform="translate(16, 54)">
+                                    <line x1="0" y1="0" x2="-20" y2="-16" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="0" y1="0" x2="-24" y2="3" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="0" y1="0" x2="-17" y2="20" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                </g>
+                            </g>
+
+                            <!-- VISUAL BOR LISTRIK -->
+                            <g id="visual-drill-unit" class="hidden" transform="translate(26, 34)">
+                                <defs>
+                                    <clipPath id="drill-bit-clip">
+                                        <polygon points="0,0 60,-3.5 60,3.5"/>
+                                    </clipPath>
+                                </defs>
+
+                                <!-- Mata Bor dengan Ulir Spiral (Helical Flutes) Berputar -->
+                                <g transform="translate(8, 36)">
+                                    <polygon points="0,0 60,-3.5 60,3.5" fill="#94a3b8" stroke="#475569" stroke-width="0.6"/>
+                                    <g clip-path="url(#drill-bit-clip)">
+                                        <g id="drill-flute-group">
+                                            <path d="M 4 -5 L 11 5 M 18 -5 L 25 5 M 32 -5 L 39 5 M 46 -5 L 53 5 M 60 -5 L 67 5 M 74 -5 L 81 5" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+                                            <path d="M 7 -5 L 14 5 M 21 -5 L 28 5 M 35 -5 L 42 5 M 49 -5 L 56 5 M 63 -5 L 70 5" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>
+                                        </g>
+                                    </g>
+                                </g>
+
+                                <!-- Kepala Cekam (Chuck) Bor Berputar -->
+                                <g transform="translate(68, 26)">
+                                    <rect x="0" y="1" width="26" height="18" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+                                    <line x1="16" y1="1" x2="16" y2="19" stroke="#64748b" stroke-width="1.5"/>
+                                    <g id="drill-chuck-rotor">
+                                        <line x1="3" y1="5" x2="14" y2="5" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+                                        <line x1="3" y1="10" x2="14" y2="10" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round"/>
+                                        <line x1="3" y1="15" x2="14" y2="15" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+                                    </g>
+                                </g>
+
+                                <rect x="94" y="20" width="124" height="34" rx="5" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+                                <text x="156" y="40" fill="#ffffff" font-size="9" font-family="monospace" font-weight="bold" text-anchor="middle">BOR LISTRIK 600W</text>
+                                <path d="M 160 54 L 171 96 L 197 96 L 187 54 Z" fill="#047857" stroke="#065f46" stroke-width="1.2"/>
+
+                                <!-- Pelatuk Trigger Bor -->
+                                <g onclick="toggleToolTrigger()" class="svg-clickable" transform="translate(106, 58)">
+                                    <rect id="drill-trig-bg" x="0" y="0" width="66" height="26" rx="4" fill="#e2e8f0" stroke="#059669" stroke-width="1.5"/>
+                                    <text id="drill-trig-txt" x="33" y="16" fill="#047857" font-size="8" font-family="monospace" font-weight="bold" text-anchor="middle">TRIGGER: OFF</text>
+                                </g>
+                            </g>
+
+                            <!-- Status Kerja Power Tools -->
+                            <g transform="translate(278, 46)">
+                                <rect x="0" y="0" width="120" height="80" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+                                <text x="60" y="17" fill="#475569" font-size="7.5" font-family="monospace" font-weight="bold" text-anchor="middle">STATUS POWER TOOLS</text>
+                                <text id="tool-state-big" x="60" y="41" fill="#64748b" font-size="11.5" font-family="monospace" font-weight="bold" text-anchor="middle">LEPAS</text>
+                                <text x="60" y="60" fill="#475569" font-size="7" font-family="sans-serif" text-anchor="middle">Colok steker & klik</text>
+                                <text x="60" y="70" fill="#475569" font-size="7" font-family="sans-serif" text-anchor="middle">pelatuk Trigger alat</text>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ========================================================================= -->
+    <!-- FOOTER BAWAH TIPIS (STATUS BAR REAL-TIME) — PUTIH INDUSTRIAL              -->
+    <!-- ========================================================================= -->
+    <footer class="h-7 bg-white border-t border-slate-300 px-3 flex items-center justify-between gap-2 shrink-0 text-[10.5px]">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span id="fb-badge" class="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300 shrink-0">INFO</span>
+            <span id="fb-text" class="font-mono text-slate-800 truncate">Klik tuas ELCB & MCB pada Panel Kiri, atau klik "ON Semua MCB" di pojok kanan atas.</span>
+        </div>
+        <div class="hidden xl:flex items-center gap-3 text-[9.5px] font-mono text-slate-600 shrink-0">
+            <span>Interlock Crane: <strong class="text-slate-900">FORWARD ↔ STOP ↔ REVERSE</strong></span>
+            <span>•</span>
+            <span>Emergency Stop: <strong class="text-red-700">H3 & H4 Bergantian (0,2s–12s)</strong></span>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // =========================================================================
+        // STATE SISTEM KELISTRIKAN INDUSTRI
+        // =========================================================================
+        const state = {
+            elcb: false,
+            elcbTripped: false,
+            mcb3p: false,
+            mcb1p_ctrl: false,
+            mcb1p_light: false,
+            torTripped: false,
+            eStopActive: false,
+
+            motorDir: 'STOP', // 'STOP' | 'FORWARD' | 'REVERSE'
+            cranePos: 50,     // 0 - 100
+
+            blinkInterval: 1,
+            blinkPhase: false,
+            blinkTimer: null,
+
+            sw1: false,
+            sw2: false,
+            plugInserted: false,
+            plugConnected: false,
+            selectedTool: 'grinder', // 'grinder' | 'drill'
+            toolRunning: false,
+
+            soundOn: true
+        };
+
+        // 11 Pilihan waktu eksak sesuai spesifikasi
+        const BLINK_OPTIONS = [0.2, 0.4, 0.6, 0.8, 1, 2, 4, 6, 8, 10, 12];
+
+        /**
+         * Membangun 11 tombol preset waktu kedip bergantian (H3 & H4) di dalam SVG TDR.
+         */
+        function buildTimerButtons() {
+            const container = document.getElementById('tdr-preset-buttons');
+            if (!container) return;
+
+            const svgNS = 'http://www.w3.org/2000/svg';
+            container.innerHTML = '';
+
+            const cols = 4;
+            const btnW = 39;
+            const btnH = 26;
+            const gapX = 3.3;
+            const gapY = 4;
+
+            BLINK_OPTIONS.forEach((val, idx) => {
+                const col = idx % cols;
+                const row = Math.floor(idx / cols);
+                const x = col * (btnW + gapX);
+                const y = row * (btnH + gapY);
+                const isSelected = state.blinkInterval === val;
+
+                const g = document.createElementNS(svgNS, 'g');
+                g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+                g.setAttribute('class', 'svg-clickable');
+                g.addEventListener('click', () => selectBlinkTime(val));
+
+                const rect = document.createElementNS(svgNS, 'rect');
+                rect.setAttribute('x', '0');
+                rect.setAttribute('y', '0');
+                rect.setAttribute('width', String(btnW));
+                rect.setAttribute('height', String(btnH));
+                rect.setAttribute('rx', '3.5');
+                rect.setAttribute('fill', isSelected ? '#dc2626' : '#f1f5f9');
+                rect.setAttribute('stroke', isSelected ? '#991b1b' : '#94a3b8');
+                rect.setAttribute('stroke-width', isSelected ? '1.5' : '1');
+
+                const label = document.createElementNS(svgNS, 'text');
+                label.setAttribute('x', String(btnW / 2));
+                label.setAttribute('y', String(btnH / 2 + 3));
+                label.setAttribute('fill', isSelected ? '#ffffff' : '#0f172a');
+                label.setAttribute('font-size', '8.5');
+                label.setAttribute('font-family', 'monospace');
+                label.setAttribute('font-weight', 'bold');
+                label.setAttribute('text-anchor', 'middle');
+                label.textContent = `${String(val).replace('.', ',')}s`;
+
+                g.appendChild(rect);
+                g.appendChild(label);
+                container.appendChild(g);
+            });
+        }
+
+        // =========================================================================
+        // MESIN EFEK SUARA SINTETIS REALISTIS (WEB AUDIO API)
+        // =========================================================================
+        const SoundEngine = {
+            ctx: null,
+            noiseBuffer: null,
+            craneNodes: null,
+            toolNodes: null,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    const bufferSize = this.ctx.sampleRate * 2;
+                    this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = this.noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            canPlay() {
+                if (!state.soundOn) return false;
+                this.init();
+                return this.ctx && this.ctx.state === 'running';
+            },
+
+            playBreakerClack(isOn) {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(isOn ? 320 : 210, now);
+                osc.frequency.exponentialRampToValueAtTime(55, now + 0.055);
+                gain.gain.setValueAtTime(0.32, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.065);
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.noiseBuffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = isOn ? 2400 : 1800;
+                const nGain = this.ctx.createGain();
+                nGain.gain.setValueAtTime(0.28, now);
+                nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                noise.connect(filter);
+                filter.connect(nGain);
+                nGain.connect(this.ctx.destination);
+                noise.start(now);
+                noise.stop(now + 0.04);
+            },
+
+            playTripAlarm() {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                const thud = this.ctx.createOscillator();
+                const tGain = this.ctx.createGain();
+                thud.type = 'sawtooth';
+                thud.frequency.setValueAtTime(150, now);
+                thud.frequency.exponentialRampToValueAtTime(35, now + 0.14);
+                tGain.gain.setValueAtTime(0.4, now);
+                tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                thud.connect(tGain);
+                tGain.connect(this.ctx.destination);
+                thud.start(now);
+                thud.stop(now + 0.16);
+
+                [0.12, 0.28].forEach((offset, idx) => {
+                    const buz = this.ctx.createOscillator();
+                    const bGain = this.ctx.createGain();
+                    buz.type = 'square';
+                    buz.frequency.setValueAtTime(idx === 0 ? 780 : 620, now + offset);
+                    bGain.gain.setValueAtTime(0.11, now + offset);
+                    bGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+                    buz.connect(bGain);
+                    bGain.connect(this.ctx.destination);
+                    buz.start(now + offset);
+                    buz.stop(now + offset + 0.12);
+                });
+            },
+
+            playButtonClick(pitch = 680) {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(pitch, now);
+                osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.045);
+            },
+
+            playContactorClunk(engage = true) {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(engage ? 135 : 95, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.09);
+                gain.gain.setValueAtTime(engage ? 0.38 : 0.26, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.11);
+            },
+
+            playEStopImpact(locked) {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = locked ? 'sawtooth' : 'triangle';
+                osc.frequency.setValueAtTime(locked ? 165 : 420, now);
+                osc.frequency.exponentialRampToValueAtTime(locked ? 32 : 180, now + (locked ? 0.18 : 0.07));
+                gain.gain.setValueAtTime(locked ? 0.42 : 0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + (locked ? 0.19 : 0.08));
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            },
+
+            playRelayTick(phase) {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(phase ? 920 : 760, now);
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.035);
+            },
+
+            playPlugSound(inserted) {
+                if (!this.canPlay()) return;
+                const now = this.ctx.currentTime;
+                // Bunyi gesekan kontak kuningan + hentakan snap bodi steker merapat
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(inserted ? 260 : 360, now);
+                osc.frequency.exponentialRampToValueAtTime(inserted ? 560 : 120, now + 0.065);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+
+                if (inserted) {
+                    const snap = this.ctx.createOscillator();
+                    const sGain = this.ctx.createGain();
+                    snap.type = 'sine';
+                    snap.frequency.setValueAtTime(160, now + 0.045);
+                    snap.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+                    sGain.gain.setValueAtTime(0.32, now + 0.045);
+                    sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
+                    snap.connect(sGain);
+                    sGain.connect(this.ctx.destination);
+                    snap.start(now + 0.045);
+                    snap.stop(now + 0.12);
+                }
+            },
+
+            startCraneSound(dir) {
+                if (!this.canPlay()) return;
+                if (this.craneNodes && this.craneNodes.dir === dir) return;
+                this.stopCraneSound();
+
+                const now = this.ctx.currentTime;
+                const masterGain = this.ctx.createGain();
+                masterGain.gain.setValueAtTime(0.001, now);
+                masterGain.gain.exponentialRampToValueAtTime(0.11, now + 0.12);
+                masterGain.connect(this.ctx.destination);
+
+                // Dengung motor induksi 3 phase 50Hz & harmonik 100Hz
+                const hum1 = this.ctx.createOscillator();
+                hum1.type = 'sawtooth';
+                hum1.frequency.setValueAtTime(dir === 'FORWARD' ? 100 : 96, now);
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 240;
+
+                // Suara mekanik gear troli hoist
+                const gear = this.ctx.createOscillator();
+                gear.type = 'triangle';
+                gear.frequency.setValueAtTime(dir === 'FORWARD' ? 168 : 158, now);
+                const gGain = this.ctx.createGain();
+                gGain.gain.value = 0.35;
+
+                hum1.connect(filter);
+                filter.connect(masterGain);
+                gear.connect(gGain);
+                gGain.connect(masterGain);
+
+                hum1.start(now);
+                gear.start(now);
+                this.craneNodes = { dir, oscs: [hum1, gear], masterGain };
+            },
+
+            stopCraneSound() {
+                if (!this.craneNodes) return;
+                const { oscs, masterGain } = this.craneNodes;
+                try {
+                    const now = this.ctx.currentTime;
+                    masterGain.gain.setTargetAtTime(0.0001, now, 0.04);
+                    setTimeout(() => {
+                        oscs.forEach(o => { try { o.stop(); } catch (e) {} });
+                    }, 120);
+                } catch (e) {}
+                this.craneNodes = null;
+            },
+
+            startToolSound(tool) {
+                if (!this.canPlay()) return;
+                if (this.toolNodes && this.toolNodes.tool === tool) return;
+                this.stopToolSound();
+
+                const now = this.ctx.currentTime;
+                const masterGain = this.ctx.createGain();
+                masterGain.gain.setValueAtTime(0.001, now);
+                masterGain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+                masterGain.connect(this.ctx.destination);
+
+                const oscs = [];
+                const noises = [];
+
+                if (tool === 'grinder') {
+                    // Putaran RPM tinggi gerinda tangan + desis percikan api
+                    const motor = this.ctx.createOscillator();
+                    motor.type = 'sawtooth';
+                    motor.frequency.setValueAtTime(430, now);
+                    const mFilter = this.ctx.createBiquadFilter();
+                    mFilter.type = 'bandpass';
+                    mFilter.frequency.value = 950;
+                    motor.connect(mFilter);
+                    mFilter.connect(masterGain);
+                    motor.start(now);
+                    oscs.push(motor);
+
+                    const sparkNoise = this.ctx.createBufferSource();
+                    sparkNoise.buffer = this.noiseBuffer;
+                    sparkNoise.loop = true;
+                    const sFilter = this.ctx.createBiquadFilter();
+                    sFilter.type = 'highpass';
+                    sFilter.frequency.value = 3200;
+                    const sGain = this.ctx.createGain();
+                    sGain.gain.value = 0.45;
+                    sparkNoise.connect(sFilter);
+                    sFilter.connect(sGain);
+                    sGain.connect(masterGain);
+                    sparkNoise.start(now);
+                    noises.push(sparkNoise);
+                } else {
+                    // Putaran motor bor listrik & getaran mekanik chuck
+                    const drillOsc = this.ctx.createOscillator();
+                    drillOsc.type = 'triangle';
+                    drillOsc.frequency.setValueAtTime(245, now);
+                    const dFilter = this.ctx.createBiquadFilter();
+                    dFilter.type = 'lowpass';
+                    dFilter.frequency.value = 680;
+                    drillOsc.connect(dFilter);
+                    dFilter.connect(masterGain);
+                    drillOsc.start(now);
+                    oscs.push(drillOsc);
+                }
+
+                this.toolNodes = { tool, oscs, noises, masterGain };
+            },
+
+            stopToolSound() {
+                if (!this.toolNodes) return;
+                const { oscs, noises, masterGain } = this.toolNodes;
+                try {
+                    const now = this.ctx.currentTime;
+                    masterGain.gain.setTargetAtTime(0.0001, now, 0.035);
+                    setTimeout(() => {
+                        oscs.forEach(o => { try { o.stop(); } catch (e) {} });
+                        noises.forEach(n => { try { n.stop(); } catch (e) {} });
+                    }, 110);
+                } catch (e) {}
+                this.toolNodes = null;
+            },
+
+            stopAllContinuous() {
+                this.stopCraneSound();
+                this.stopToolSound();
+            }
+        };
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            const icon = document.getElementById('icon-sound');
+            const txt = document.getElementById('txt-sound');
+            if (state.soundOn) {
+                SoundEngine.init();
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.className = 'w-3.5 h-3.5 text-emerald-600';
+                txt.textContent = 'SUARA: ON';
+                txt.className = 'text-emerald-700 font-bold';
+                SoundEngine.playButtonClick(760);
+                renderAll();
+            } else {
+                SoundEngine.stopAllContinuous();
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.className = 'w-3.5 h-3.5 text-slate-500';
+                txt.textContent = 'SUARA: OFF';
+                txt.className = 'text-slate-600 font-bold';
+            }
+            lucide.createIcons();
+        }
+
+        function setFeedback(msg, type = 'info') {
+            const badge = document.getElementById('fb-badge');
+            const text = document.getElementById('fb-text');
+            text.textContent = msg;
+
+            if (type === 'danger') {
+                badge.textContent = 'TRIP / ALERT';
+                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-red-100 text-red-800 border border-red-300 shrink-0';
+                text.className = 'font-mono text-red-700 font-bold truncate';
+            } else if (type === 'warning') {
+                badge.textContent = 'INTERLOCK / WARN';
+                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300 shrink-0';
+                text.className = 'font-mono text-amber-800 font-semibold truncate';
+            } else if (type === 'success') {
+                badge.textContent = 'AKTIF';
+                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0';
+                text.className = 'font-mono text-emerald-800 font-semibold truncate';
+            } else {
+                badge.textContent = 'INFO';
+                badge.className = 'px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-300 shrink-0';
+                text.className = 'font-mono text-slate-800 truncate';
+            }
+        }
+
+        // =========================================================================
+        // 1. LOGIKA KOMPONEN PENGAMAN (PANEL MDP)
+        // =========================================================================
+        function toggleBreaker(key) {
+            if (key === 'elcb') {
+                if (state.elcbTripped) {
+                    state.elcbTripped = false;
+                    state.elcb = true;
+                    SoundEngine.playBreakerClack(true);
+                    setFeedback("ELCB (Pengaman Utama) di-reset dan dinaikkan ke ON (380V/220V aktif).", "success");
+                } else {
+                    state.elcb = !state.elcb;
+                    SoundEngine.playBreakerClack(state.elcb);
+                    setFeedback(`ELCB (Pengaman Utama) diubah ke ${state.elcb ? 'ON' : 'OFF'}.`, state.elcb ? 'success' : 'warning');
+                }
+            } else if (key === 'mcb3p') {
+                state.mcb3p = !state.mcb3p;
+                SoundEngine.playBreakerClack(state.mcb3p);
+                setFeedback(`MCB 3p (Pengaman Rangkaian Daya) diubah ke ${state.mcb3p ? 'ON' : 'OFF'}.`, state.mcb3p ? 'success' : 'warning');
+            } else if (key === 'mcb1p_ctrl') {
+                state.mcb1p_ctrl = !state.mcb1p_ctrl;
+                SoundEngine.playBreakerClack(state.mcb1p_ctrl);
+                setFeedback(`MCB 1p (Pengaman Rangkaian Kontrol) diubah ke ${state.mcb1p_ctrl ? 'ON' : 'OFF'}.`, state.mcb1p_ctrl ? 'success' : 'warning');
+            } else if (key === 'mcb1p_light') {
+                state.mcb1p_light = !state.mcb1p_light;
+                SoundEngine.playBreakerClack(state.mcb1p_light);
+                setFeedback(`MCB 1p (Pengaman Jalur Instalasi Penerangan) diubah ke ${state.mcb1p_light ? 'ON' : 'OFF'}.`, state.mcb1p_light ? 'success' : 'warning');
+            }
+            enforceSafety();
+            renderAll();
+        }
+
+        function quickStartAll() {
+            SoundEngine.playBreakerClack(true);
+            state.elcbTripped = false;
+            state.elcb = true;
+            state.mcb3p = true;
+            state.mcb1p_ctrl = true;
+            state.mcb1p_light = true;
+            setFeedback("Semua MCB & ELCB dalam posisi ON. Rangkaian Daya, Kontrol, dan Penerangan siap bekerja.", "success");
+            enforceSafety();
+            renderAll();
+        }
+
+        function resetSystem() {
+            SoundEngine.stopAllContinuous();
+            SoundEngine.playBreakerClack(false);
+            stopBlink();
+            state.elcb = false;
+            state.elcbTripped = false;
+            state.mcb3p = false;
+            state.mcb1p_ctrl = false;
+            state.mcb1p_light = false;
+            state.torTripped = false;
+            state.eStopActive = false;
+            state.motorDir = 'STOP';
+            state.cranePos = 50;
+            state.sw1 = false;
+            state.sw2 = false;
+            state.plugInserted = false;
+            state.toolRunning = false;
+            setFeedback("Sistem di-reset ke kondisi awal (OFF).", "info");
+            renderAll();
+        }
+
+        function simulateLeakageTrip() {
+            if (!state.elcb) {
+                SoundEngine.playButtonClick(400);
+                setFeedback("Nyalakan ELCB terlebih dahulu untuk menguji tombol T (Test Bocor).", "warning");
+                return;
+            }
+            SoundEngine.playTripAlarm();
+            state.elcb = false;
+            state.elcbTripped = true;
+            state.motorDir = 'STOP';
+            state.toolRunning = false;
+            stopBlink();
+            setFeedback("ELCB TRIP! Terdeteksi kebocoran arus (>30mA), seluruh suplai utama diputus.", "danger");
+            renderAll();
+        }
+
+        function triggerOverload() {
+            if (!isCtrlReady()) {
+                SoundEngine.playButtonClick(400);
+                setFeedback("Aktifkan ELCB dan MCB 1p Kontrol terlebih dahulu untuk simulasi Trip TOR.", "warning");
+                return;
+            }
+            SoundEngine.playTripAlarm();
+            state.torTripped = true;
+            state.motorDir = 'STOP';
+            setFeedback("TOR TRIP (Beban Lebih)! Rangkaian kontrol motor terputus & lampu indikator H4 menyala.", "danger");
+            renderAll();
+        }
+
+        function resetOverload() {
+            if (!state.torTripped) return;
+            SoundEngine.playButtonClick(760);
+            state.torTripped = false;
+            setFeedback("Tombol RESET TOR ditekan -> Kontak bantu 95-96 kembali normal.", "success");
+            renderAll();
+        }
+
+        // =========================================================================
+        // 2. LOGIKA MESIN CRANE 3 PHASE (INTERLOCK & EMERGENCY STOP)
+        //    Rangkaian Kontrol (Pushbutton & Lampu H1-H4) bekerja independen
+        //    saat ELCB & MCB 1p Kontrol ON, meskipun MCB 3p sedang OFF.
+        // =========================================================================
+        function isCtrlReady() {
+            return state.elcb && !state.elcbTripped && state.mcb1p_ctrl;
+        }
+        function isPowerReady() {
+            return state.elcb && !state.elcbTripped && state.mcb3p && !state.torTripped;
+        }
+
+        function pressForward() {
+            SoundEngine.playButtonClick(660);
+            if (!isCtrlReady()) {
+                setFeedback("Rangkaian Kontrol mati! Naikkan tuas ELCB & MCB 1p Kontrol.", "warning");
+                return;
+            }
+            if (state.eStopActive) {
+                setFeedback("Emergency Stop sedang aktif! Lepaskan tombol jamur Emergency Stop terlebih dahulu.", "danger");
+                return;
+            }
+            if (state.torTripped) {
+                setFeedback("TOR sedang Trip (Beban Lebih)! Tekan tombol RESET pada TOR terlebih dahulu.", "danger");
+                return;
+            }
+            if (state.motorDir === 'REVERSE') {
+                setFeedback("INTERLOCK AKTIF: Kontaktor REVERSE sedang aktif! Tekan tombol STOP dulu sebelum ke FORWARD.", "warning");
+                return;
+            }
+            if (state.cranePos >= 98 && state.mcb3p) {
+                setFeedback("Limit Switch Kanan (LS-R) tertekan: Crane sudah berada di ujung kanan.", "warning");
+                return;
+            }
+            if (state.motorDir !== 'FORWARD') {
+                SoundEngine.playContactorClunk(true);
+            }
+            state.motorDir = 'FORWARD';
+            if (state.mcb3p) {
+                setFeedback("FORWARD ON -> Kontaktor K1 aktif, H1 menyala, motor berputar kanan (CW) & crane bergerak kanan.", "success");
+            } else {
+                setFeedback("MODE UJI KONTROL (MCB 3p OFF): Kontaktor K1 & H1 menyala (motor 3p standby menunggu MCB 3p ON).", "info");
+            }
+            renderAll();
+        }
+
+        function pressReverse() {
+            SoundEngine.playButtonClick(660);
+            if (!isCtrlReady()) {
+                setFeedback("Rangkaian Kontrol mati! Naikkan tuas ELCB & MCB 1p Kontrol.", "warning");
+                return;
+            }
+            if (state.eStopActive) {
+                setFeedback("Emergency Stop sedang aktif! Lepaskan tombol jamur Emergency Stop terlebih dahulu.", "danger");
+                return;
+            }
+            if (state.torTripped) {
+                setFeedback("TOR sedang Trip (Beban Lebih)! Tekan tombol RESET pada TOR terlebih dahulu.", "danger");
+                return;
+            }
+            if (state.motorDir === 'FORWARD') {
+                setFeedback("INTERLOCK AKTIF: Kontaktor FORWARD sedang aktif! Tekan tombol STOP dulu sebelum ke REVERSE.", "warning");
+                return;
+            }
+            if (state.cranePos <= 2 && state.mcb3p) {
+                setFeedback("Limit Switch Kiri (LS-L) tertekan: Crane sudah berada di ujung kiri.", "warning");
+                return;
+            }
+            if (state.motorDir !== 'REVERSE') {
+                SoundEngine.playContactorClunk(true);
+            }
+            state.motorDir = 'REVERSE';
+            if (state.mcb3p) {
+                setFeedback("REVERSE ON -> Kontaktor K2 aktif, H2 menyala, motor berputar kiri (CCW) & crane bergerak kiri.", "success");
+            } else {
+                setFeedback("MODE UJI KONTROL (MCB 3p OFF): Kontaktor K2 & H2 menyala (motor 3p standby menunggu MCB 3p ON).", "info");
+            }
+            renderAll();
+        }
+
+        function pressStop() {
+            SoundEngine.playButtonClick(520);
+            if (!isCtrlReady()) {
+                setFeedback("Rangkaian Kontrol mati! Naikkan tuas ELCB & MCB 1p Kontrol.", "warning");
+                return;
+            }
+            if (state.motorDir !== 'STOP') {
+                SoundEngine.playContactorClunk(false);
+            }
+            state.motorDir = 'STOP';
+            setFeedback("Pushbutton STOP ditekan -> Kontaktor K1/K2 lepas & sistem interlock siap untuk perubahan arah.", "info");
+            renderAll();
+        }
+
+        function toggleEmergencyStop() {
+            state.eStopActive = !state.eStopActive;
+            SoundEngine.playEStopImpact(state.eStopActive);
+            if (state.eStopActive) {
+                state.motorDir = 'STOP';
+                if (isCtrlReady()) {
+                    setFeedback(`EMERGENCY STOP DITEKAN! Motor berhenti & lampu H3 & H4 berkedip bergantian setiap ${String(state.blinkInterval).replace('.', ',')} detik.`, "danger");
+                } else {
+                    setFeedback("EMERGENCY STOP DITEKAN (Terkunci)! Naikkan ELCB & MCB 1p Kontrol untuk melihat kedip H3 & H4.", "danger");
+                }
+                startBlink();
+            } else {
+                stopBlink();
+                setFeedback("Emergency Stop dilepas. Rangkaian kontrol kembali normal.", "success");
+            }
+            renderAll();
+        }
+
+        function selectBlinkTime(val) {
+            SoundEngine.playButtonClick(820);
+            state.blinkInterval = val;
+            buildTimerButtons();
+            document.getElementById('tdr-digital-screen').textContent = `${String(val).replace('.', ',')} DETIK`;
+            setFeedback(`Waktu kedip bergantian H3 & H4 diatur ke ${String(val).replace('.', ',')} detik.`, "info");
+            if (state.eStopActive) {
+                startBlink();
+            }
+        }
+
+        function startBlink() {
+            stopBlink();
+            state.blinkPhase = false;
+            renderLamps();
+            if (isCtrlReady()) SoundEngine.playRelayTick(false);
+            state.blinkTimer = setInterval(() => {
+                if (!state.eStopActive || !isCtrlReady()) return;
+                state.blinkPhase = !state.blinkPhase;
+                SoundEngine.playRelayTick(state.blinkPhase);
+                renderLamps();
+            }, state.blinkInterval * 1000);
+        }
+
+        function stopBlink() {
+            if (state.blinkTimer) {
+                clearInterval(state.blinkTimer);
+                state.blinkTimer = null;
+            }
+            state.blinkPhase = false;
+        }
+
+        // =========================================================================
+        // 3. LOGIKA INSTALASI PENERANGAN & STOPKONTAK PERKAKAS
+        // =========================================================================
+        function isLightingReady() {
+            return state.elcb && !state.elcbTripped && state.mcb1p_light;
+        }
+
+        function toggleSeriesSwitch(gang) {
+            SoundEngine.playButtonClick(740);
+            if (gang === 1) {
+                state.sw1 = !state.sw1;
+                setFeedback(`Saklar Seri L1 (Ruang Genset) diubah ke ${state.sw1 ? 'ON' : 'OFF'}.`, "info");
+            } else {
+                state.sw2 = !state.sw2;
+                setFeedback(`Saklar Seri L2 (Ruang Pompa Kebakaran) diubah ke ${state.sw2 ? 'ON' : 'OFF'}.`, "info");
+            }
+            if (!isLightingReady() && (state.sw1 || state.sw2)) {
+                setFeedback("Saklar seri ON, namun ELCB / MCB 1p Jalur Instalasi Penerangan masih OFF.", "warning");
+            }
+            renderAll();
+        }
+
+        function togglePlugConnection() {
+            const nextState = !(state.plugConnected || state.plugInserted);
+            state.plugConnected = nextState;
+            state.plugInserted = nextState;
+            SoundEngine.playPlugSound(nextState);
+            if (!nextState) {
+                state.toolRunning = false;
+                setFeedback("Steker power tools dicabut penuh dari stopkontak 220V.", "info");
+            } else {
+                setFeedback("Steker power tools terbenam penuh di dalam rongga pelindung stopkontak 220V (aman tanpa pin terbuka).", "success");
+            }
+            renderAll();
+        }
+
+        function selectTool(tool) {
+            if (state.selectedTool === tool) return;
+            SoundEngine.playButtonClick(720);
+            state.selectedTool = tool;
+            state.toolRunning = false;
+            SoundEngine.stopToolSound();
+            const label = tool === 'grinder' ? 'Gerinda Tangan (850W)' : 'Bor Listrik (600W)';
+            setFeedback(`Power tools dipilih: ${label}.`, "info");
+            renderAll();
+        }
+
+        function toggleToolTrigger() {
+            SoundEngine.playButtonClick(780);
+            const isPlugged = Boolean(state.plugConnected || state.plugInserted);
+            if (!isPlugged) {
+                setFeedback("Colokkan steker power tools ke stopkontak 220V terlebih dahulu!", "warning");
+                return;
+            }
+            if (!isLightingReady()) {
+                setFeedback("Stopkontak 220V tidak bertegangan! Naikkan tuas ELCB & MCB 1p Penerangan.", "warning");
+                return;
+            }
+            state.toolRunning = !state.toolRunning;
+            const toolName = state.selectedTool === 'grinder' ? 'Gerinda Tangan (850W)' : 'Bor Listrik (600W)';
+            setFeedback(
+                state.toolRunning ? `${toolName} DIHIDUPKAN (Trigger ON).` : `${toolName} DIMATIKAN (Trigger OFF).`,
+                state.toolRunning ? "success" : "info"
+            );
+            renderAll();
+        }
+
+        // =========================================================================
+        // 4. PROTEKSI KEAMANAN & RENDER VISUAL REAL-TIME
+        // =========================================================================
+        function enforceSafety() {
+            if (!isCtrlReady()) {
+                state.motorDir = 'STOP';
+                if (state.blinkTimer) {
+                    stopBlink();
+                }
+            } else if (state.eStopActive && !state.blinkTimer) {
+                startBlink();
+            }
+
+            const isPlugged = Boolean(state.plugConnected || state.plugInserted);
+            if (!isLightingReady() || !isPlugged) {
+                if (state.toolRunning) {
+                    state.toolRunning = false;
+                    SoundEngine.stopToolSound();
+                }
+            }
+        }
+
+        function renderLamps() {
+            const ctrlOk = isCtrlReady();
+            const h1On = ctrlOk && !state.eStopActive && !state.torTripped && state.motorDir === 'FORWARD';
+            const h2On = ctrlOk && !state.eStopActive && !state.torTripped && state.motorDir === 'REVERSE';
+
+            let h3On = false;
+            let h4On = false;
+
+            if (ctrlOk) {
+                if (state.eStopActive) {
+                    // H3 & H4 menyala bergantian sesuai interval waktu
+                    h3On = !state.blinkPhase;
+                    h4On = state.blinkPhase;
+                } else if (state.torTripped) {
+                    // H4 menyala saat beban lebih (TOR)
+                    h4On = true;
+                }
+            }
+
+            const l1 = document.getElementById('svg-lamp-h1');
+            const l2 = document.getElementById('svg-lamp-h2');
+            const l3 = document.getElementById('svg-lamp-h3');
+            const l4 = document.getElementById('svg-lamp-h4');
+
+            if (l1) {
+                l1.setAttribute('fill', h1On ? '#22c55e' : '#14532d');
+                l1.setAttribute('class', h1On ? 'lens-glow-green' : '');
+            }
+            if (l2) {
+                l2.setAttribute('fill', h2On ? '#f59e0b' : '#78350f');
+                l2.setAttribute('class', h2On ? 'lens-glow-amber' : '');
+            }
+            if (l3) {
+                l3.setAttribute('fill', h3On ? '#ef4444' : '#7f1d1d');
+                l3.setAttribute('class', h3On ? 'lens-glow-red' : '');
+            }
+            if (l4) {
+                l4.setAttribute('fill', h4On ? '#f97316' : '#7f1d1d');
+                l4.setAttribute('class', h4On ? 'lens-glow-red' : '');
+            }
+        }
+
+        function setLeverVisual(leverId, winId, txtId, isOn, isTripped = false) {
+            const lever = document.getElementById(leverId);
+            const win = document.getElementById(winId);
+            const txt = document.getElementById(txtId);
+            if (lever) lever.setAttribute('transform', isOn ? 'translate(0, 0)' : 'translate(0, 15)');
+            if (win) win.setAttribute('fill', isOn ? '#dc2626' : (isTripped ? '#d97706' : '#16a34a'));
+            if (txt) txt.textContent = isOn ? 'ON' : (isTripped ? 'TRP' : 'OFF');
+        }
+
+        function updateWireGroup(selector, active, colorHex) {
+            document.querySelectorAll(selector).forEach(el => {
+                el.setAttribute('stroke', active ? colorHex : '#94a3b8');
+                if (active) {
+                    el.classList.add('wire-energized');
+                    el.style.color = colorHex;
+                } else {
+                    el.classList.remove('wire-energized');
+                    el.style.color = '';
+                }
+            });
+        }
+
+        function renderAll() {
+            enforceSafety();
+
+            const elcbOk = state.elcb && !state.elcbTripped;
+            const ctrlOk = isCtrlReady();
+            const pwrOk = isPowerReady();
+            const lightOk = isLightingReady();
+
+            // 1. Header Status
+            const hdrDot = document.getElementById('hdr-dot');
+            const hdrSupply = document.getElementById('hdr-supply');
+            if (hdrDot && hdrSupply) {
+                if (elcbOk) {
+                    hdrDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                    hdrSupply.textContent = 'SUPLAI: 380V / 220V (ON)';
+                    hdrSupply.className = 'text-emerald-700 font-bold';
+                } else {
+                    hdrDot.className = 'w-2 h-2 rounded-full bg-red-600';
+                    hdrSupply.textContent = state.elcbTripped ? 'SUPLAI: TRIP BOCOR!' : 'SUPLAI: 0V (OFF)';
+                    hdrSupply.className = 'text-red-700 font-bold';
+                }
+            }
+
+            // 2. Tuas ELCB & MCB
+            setLeverVisual('elcb-lever-grp', 'elcb-flag-win', 'elcb-flag-txt', elcbOk, state.elcbTripped);
+            setLeverVisual('mcb3p-lever-grp', 'mcb3p-flag-win', 'mcb3p-flag-txt', state.mcb3p);
+            setLeverVisual('mcb1p-ctrl-lever-grp', 'mcb1p-ctrl-flag-win', 'mcb1p-ctrl-flag-txt', state.mcb1p_ctrl);
+            setLeverVisual('mcb1p-light-lever-grp', 'mcb1p-light-flag-win', 'mcb1p-light-flag-txt', state.mcb1p_light);
+
+            // 3. Status TOR
+            const torNc = document.getElementById('tor-nc-txt');
+            const torNo = document.getElementById('tor-no-txt');
+            const torSub = document.getElementById('tor-reset-sub');
+            if (torNc && torNo && torSub) {
+                if (state.torTripped) {
+                    torNc.textContent = '95-96: OPEN';
+                    torNc.setAttribute('fill', '#f87171');
+                    torNo.textContent = '97-98: CLOSE';
+                    torNo.setAttribute('fill', '#fbbf24');
+                    torSub.textContent = 'TRIP!';
+                    torSub.setAttribute('fill', '#fca5a5');
+                } else {
+                    torNc.textContent = '95-96: CLOSE';
+                    torNc.setAttribute('fill', '#34d399');
+                    torNo.textContent = '97-98: OPEN';
+                    torNo.setAttribute('fill', '#94a3b8');
+                    torSub.textContent = 'NORMAL';
+                    torSub.setAttribute('fill', '#7dd3fc');
+                }
+            }
+
+            // 4. Aliran Arus Kabel Busbar
+            updateWireGroup('.wire-main-r', elcbOk, '#dc2626');
+            updateWireGroup('.wire-main-s', elcbOk, '#d97706');
+            updateWireGroup('.wire-main-t', elcbOk, '#2563eb');
+            updateWireGroup('.wire-main-n', elcbOk, '#0284c7');
+            updateWireGroup('.wire-power-3p', elcbOk && state.mcb3p, '#dc2626');
+            updateWireGroup('.wire-ctrl-out', ctrlOk, '#ea580c');
+            updateWireGroup('.wire-light-out', lightOk, '#d97706');
+
+            const motorRunning = pwrOk && ctrlOk && !state.eStopActive && state.motorDir !== 'STOP';
+            updateWireGroup('.wire-motor-u', motorRunning, '#dc2626');
+            updateWireGroup('.wire-motor-v', motorRunning, '#d97706');
+            updateWireGroup('.wire-motor-w', motorRunning, '#2563eb');
+
+            // 5. Crane, Motor 3P & Kontaktor
+            const badge = document.getElementById('crane-badge');
+            const shaft = document.getElementById('motor-shaft-wheel');
+            const telem = document.getElementById('motor-telemetry-svg');
+            const arrL = document.getElementById('visual-arrow-left');
+            const arrR = document.getElementById('visual-arrow-right');
+            const k1Txt = document.getElementById('k1-svg-status');
+            const k2Txt = document.getElementById('k2-svg-status');
+
+            const ctrlForwardActive = ctrlOk && !state.eStopActive && !state.torTripped && state.motorDir === 'FORWARD';
+            const ctrlReverseActive = ctrlOk && !state.eStopActive && !state.torTripped && state.motorDir === 'REVERSE';
+
+            // Update status kontaktor K1 & K2 pada panel kontrol (independen dari MCB 3p)
+            if (k1Txt) {
+                k1Txt.textContent = ctrlForwardActive ? 'K1(FWD): ON' : 'K1(FWD): OFF';
+                k1Txt.setAttribute('fill', ctrlForwardActive ? '#15803d' : '#475569');
+            }
+            if (k2Txt) {
+                k2Txt.textContent = ctrlReverseActive ? 'K2(REV): ON' : 'K2(REV): OFF';
+                k2Txt.setAttribute('fill', ctrlReverseActive ? '#b45309' : '#475569');
+            }
+
+            if (motorRunning && state.motorDir === 'FORWARD') {
+                if (badge) {
+                    badge.textContent = 'FORWARD (KANAN / CW)';
+                    badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-400';
+                }
+                if (shaft) shaft.setAttribute('class', 'spin-cw');
+                if (telem) telem.textContent = '1450 RPM • 8.4A (CW)';
+                if (arrR) arrR.setAttribute('opacity', '1');
+                if (arrL) arrL.setAttribute('opacity', '0.18');
+                SoundEngine.startCraneSound('FORWARD');
+            } else if (motorRunning && state.motorDir === 'REVERSE') {
+                if (badge) {
+                    badge.textContent = 'REVERSE (KIRI / CCW)';
+                    badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-amber-100 text-amber-800 border border-amber-400';
+                }
+                if (shaft) shaft.setAttribute('class', 'spin-ccw');
+                if (telem) telem.textContent = '1450 RPM • 8.4A (CCW)';
+                if (arrL) arrL.setAttribute('opacity', '1');
+                if (arrR) arrR.setAttribute('opacity', '0.18');
+                SoundEngine.startCraneSound('REVERSE');
+            } else {
+                if (badge) {
+                    if (state.eStopActive) {
+                        badge.textContent = 'EMERGENCY STOP!';
+                        badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-red-100 text-red-800 border border-red-400';
+                    } else if (state.torTripped) {
+                        badge.textContent = 'OVERLOAD TRIP!';
+                        badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-red-100 text-red-800 border border-red-400';
+                    } else if (ctrlForwardActive || ctrlReverseActive) {
+                        badge.textContent = `UJI KONTROL (${state.motorDir}) — MCB 3p OFF`;
+                        badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-sky-100 text-sky-800 border border-sky-400';
+                    } else {
+                        badge.textContent = 'MOTOR DIAM (STOP)';
+                        badge.className = 'px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold bg-slate-200 text-slate-700 border border-slate-300';
+                    }
+                }
+                if (shaft) shaft.setAttribute('class', '');
+                if (telem) telem.textContent = '0 RPM • 0.0A';
+                if (arrL) arrL.setAttribute('opacity', '0.18');
+                if (arrR) arrR.setAttribute('opacity', '0.18');
+                SoundEngine.stopCraneSound();
+            }
+
+            // 6. Visual Tombol Jamur Emergency Stop
+            const estopHead = document.getElementById('estop-mushroom-head');
+            const estopCapTxt = document.getElementById('estop-cap-txt');
+            const estopBotLbl = document.getElementById('estop-bottom-lbl');
+            if (estopHead && estopCapTxt && estopBotLbl) {
+                if (state.eStopActive) {
+                    estopHead.setAttribute('transform', 'scale(0.92)');
+                    estopCapTxt.textContent = 'LEPAS';
+                    estopBotLbl.textContent = 'TERKUNCI (ON)';
+                    estopBotLbl.setAttribute('fill', '#b91c1c');
+                } else {
+                    estopHead.setAttribute('transform', 'scale(1)');
+                    estopCapTxt.textContent = 'TEKAN';
+                    estopBotLbl.textContent = 'NORMAL (OFF)';
+                    estopBotLbl.setAttribute('fill', '#0f172a');
+                }
+            }
+
+            renderLamps();
+
+            // 7. Penerangan Ruang Genset & Pompa Kebakaran
+            const lightBadge = document.getElementById('light-circuit-badge');
+            if (lightBadge) {
+                lightBadge.textContent = lightOk ? '220V AKTIF' : '220V OFF';
+                lightBadge.className = lightOk
+                    ? 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-red-100 text-red-700 border border-red-300';
+            }
+
+            const wMain = document.getElementById('wire-conduit-main');
+            const wSw1 = document.getElementById('wire-conduit-sw1');
+            const wSw2 = document.getElementById('wire-conduit-sw2');
+            if (wMain) {
+                wMain.setAttribute('stroke', lightOk ? '#d97706' : '#cbd5e1');
+                wMain.setAttribute('class', lightOk ? 'wire-energized' : '');
+            }
+
+            const lamp1On = lightOk && state.sw1;
+            const lamp2On = lightOk && state.sw2;
+
+            if (wSw1) wSw1.setAttribute('stroke', lamp1On ? '#eab308' : (lightOk ? '#d97706' : '#cbd5e1'));
+            if (wSw2) wSw2.setAttribute('stroke', lamp2On ? '#eab308' : (lightOk ? '#d97706' : '#cbd5e1'));
+
+            const glow1 = document.getElementById('glow-room-1');
+            const bulb1 = document.getElementById('bulb-1-glass');
+            const txt1 = document.getElementById('txt-lamp-1');
+            if (glow1) glow1.setAttribute('opacity', lamp1On ? '1' : '0');
+            if (bulb1) bulb1.setAttribute('fill', lamp1On ? '#fde047' : '#cbd5e1');
+            if (txt1) {
+                txt1.textContent = lamp1On ? 'LAMPU 1: MENYALA' : 'LAMPU 1: PADAM';
+                txt1.setAttribute('fill', lamp1On ? '#b45309' : '#475569');
+            }
+
+            const glow2 = document.getElementById('glow-room-2');
+            const bulb2 = document.getElementById('bulb-2-glass');
+            const txt2 = document.getElementById('txt-lamp-2');
+            if (glow2) glow2.setAttribute('opacity', lamp2On ? '1' : '0');
+            if (bulb2) bulb2.setAttribute('fill', lamp2On ? '#fde047' : '#cbd5e1');
+            if (txt2) {
+                txt2.textContent = lamp2On ? 'LAMPU 2: MENYALA' : 'LAMPU 2: PADAM';
+                txt2.setAttribute('fill', lamp2On ? '#b45309' : '#475569');
+            }
+
+            // Saklar Seri Rocker Visual
+            const r1Bg = document.getElementById('rocker-1-bg');
+            const r1Ind = document.getElementById('rocker-1-ind');
+            if (r1Bg && r1Ind) {
+                r1Bg.setAttribute('fill', state.sw1 ? '#fef08a' : '#e2e8f0');
+                r1Ind.setAttribute('fill', lamp1On ? '#16a34a' : (state.sw1 ? '#d97706' : '#64748b'));
+            }
+            const r2Bg = document.getElementById('rocker-2-bg');
+            const r2Ind = document.getElementById('rocker-2-ind');
+            if (r2Bg && r2Ind) {
+                r2Bg.setAttribute('fill', state.sw2 ? '#fef08a' : '#e2e8f0');
+                r2Ind.setAttribute('fill', lamp2On ? '#16a34a' : (state.sw2 ? '#d97706' : '#64748b'));
+            }
+
+            // 8. Stopkontak & Steker Power Tools (Kepala Steker Terbenam Penuh ke Rongga Soket di translate(53, 46))
+            const isPlugged = Boolean(state.plugConnected || state.plugInserted);
+            const plugX = isPlugged ? 53 : 104;
+            const plugGrp = document.getElementById('plug-assembly');
+            const outletRing = document.getElementById('outlet-socket-ring');
+            const outletArc = document.getElementById('outlet-contact-arc');
+            const holeRingTop = document.getElementById('hole-ring-top');
+            const holeRingBot = document.getElementById('hole-ring-bot');
+            const insertHint = document.getElementById('plug-insert-hint');
+            const plugBox = document.getElementById('plug-btn-box');
+            const plugTxt = document.getElementById('plug-btn-txt');
+            const plugSub = document.getElementById('plug-status-sub');
+            const cord = document.getElementById('plug-cord');
+            const wattTxt = document.getElementById('socket-watt-svg');
+
+            if (plugGrp) plugGrp.setAttribute('transform', `translate(${plugX}, 46)`);
+            if (outletRing) {
+                outletRing.setAttribute('stroke', isPlugged ? (lightOk ? '#10b981' : '#0284c7') : '#94a3b8');
+                outletRing.setAttribute('stroke-width', isPlugged ? '2.4' : '1.8');
+            }
+            if (outletArc) outletArc.setAttribute('opacity', isPlugged ? '1' : '0');
+            if (holeRingTop) holeRingTop.setAttribute('opacity', isPlugged ? '1' : '0');
+            if (holeRingBot) holeRingBot.setAttribute('opacity', isPlugged ? '1' : '0');
+            if (insertHint) insertHint.setAttribute('opacity', isPlugged ? '0' : '1');
+            if (plugBox) plugBox.setAttribute('fill', isPlugged ? '#dc2626' : '#0284c7');
+            if (plugTxt) plugTxt.textContent = isPlugged ? 'CABUT STEKER' : 'COLOK STEKER';
+            if (plugSub) {
+                plugSub.textContent = isPlugged
+                    ? (lightOk ? 'Terbenam Aman (220V ON)' : 'Terbenam Aman (MCB OFF)')
+                    : 'Status: Steker Terlepas';
+                plugSub.setAttribute('fill', isPlugged ? (lightOk ? '#15803d' : '#0369a1') : '#64748b');
+            }
+            if (cord) {
+                const bootX = plugX + 44;
+                const ctrl1X = bootX + 26;
+                const ctrl2X = bootX + 34;
+                cord.setAttribute('d', `M ${bootX} 46 C ${ctrl1X} 46, ${ctrl2X} 68, 206 68`);
+                cord.setAttribute('stroke', (isPlugged && lightOk) ? '#0284c7' : '#64748b');
+            }
+
+            // 9. Power Tools (Gerinda / Bor Listrik)
+            const tabG = document.getElementById('tab-grinder-bg');
+            const tabGTxt = document.getElementById('tab-grinder-txt');
+            const tabD = document.getElementById('tab-drill-bg');
+            const tabDTxt = document.getElementById('tab-drill-txt');
+            const visG = document.getElementById('visual-grinder-unit');
+            const visD = document.getElementById('visual-drill-unit');
+
+            if (state.selectedTool === 'grinder') {
+                if (tabG) tabG.setAttribute('fill', '#0284c7');
+                if (tabGTxt) tabGTxt.setAttribute('fill', '#ffffff');
+                if (tabD) tabD.setAttribute('fill', '#e2e8f0');
+                if (tabDTxt) tabDTxt.setAttribute('fill', '#334155');
+                if (visG) visG.classList.remove('hidden');
+                if (visD) visD.classList.add('hidden');
+            } else {
+                if (tabD) tabD.setAttribute('fill', '#059669');
+                if (tabDTxt) tabDTxt.setAttribute('fill', '#ffffff');
+                if (tabG) tabG.setAttribute('fill', '#e2e8f0');
+                if (tabGTxt) tabGTxt.setAttribute('fill', '#334155');
+                if (visD) visD.classList.remove('hidden');
+                if (visG) visG.classList.add('hidden');
+            }
+
+            const toolActive = lightOk && isPlugged && state.toolRunning;
+            const blade = document.getElementById('grinder-blade-wheel');
+            const spark = document.getElementById('grinder-spark-fx');
+            const gTrigBg = document.getElementById('grinder-trig-bg');
+            const gTrigTxt = document.getElementById('grinder-trig-txt');
+
+            const drillFlute = document.getElementById('drill-flute-group');
+            const drillChuck = document.getElementById('drill-chuck-rotor');
+            const dTrigBg = document.getElementById('drill-trig-bg');
+            const dTrigTxt = document.getElementById('drill-trig-txt');
+
+            const toolBig = document.getElementById('tool-state-big');
+
+            if (toolActive) {
+                const watts = state.selectedTool === 'grinder' ? 850 : 600;
+                const amps = (watts / 220).toFixed(1);
+                if (wattTxt) wattTxt.textContent = `${watts}W • ${amps}A`;
+                if (toolBig) {
+                    toolBig.textContent = 'BEKERJA';
+                    toolBig.setAttribute('fill', '#15803d');
+                }
+                if (state.selectedTool === 'grinder') {
+                    if (blade) blade.setAttribute('class', 'spin-tool');
+                    if (spark) spark.classList.remove('hidden');
+                    if (gTrigBg) gTrigBg.setAttribute('fill', '#0284c7');
+                    if (gTrigTxt) { gTrigTxt.textContent = 'TRIGGER: ON'; gTrigTxt.setAttribute('fill', '#ffffff'); }
+                } else {
+                    if (drillFlute) drillFlute.setAttribute('class', 'drill-flute-spin');
+                    if (drillChuck) drillChuck.setAttribute('class', 'chuck-spin-anim');
+                    if (dTrigBg) dTrigBg.setAttribute('fill', '#059669');
+                    if (dTrigTxt) { dTrigTxt.textContent = 'TRIGGER: ON'; dTrigTxt.setAttribute('fill', '#ffffff'); }
+                }
+                SoundEngine.startToolSound(state.selectedTool);
+            } else {
+                if (wattTxt) wattTxt.textContent = (isPlugged && lightOk) ? 'STANDBY 220V' : '0W • 0.0A';
+                if (toolBig) {
+                    toolBig.textContent = isPlugged ? 'SIAP' : 'LEPAS';
+                    toolBig.setAttribute('fill', isPlugged ? '#0369a1' : '#64748b');
+                }
+                if (blade) blade.setAttribute('class', '');
+                if (spark) spark.classList.add('hidden');
+                if (gTrigBg) gTrigBg.setAttribute('fill', '#e2e8f0');
+                if (gTrigTxt) { gTrigTxt.textContent = 'TRIGGER: OFF'; gTrigTxt.setAttribute('fill', '#0369a1'); }
+
+                if (drillFlute) drillFlute.setAttribute('class', '');
+                if (drillChuck) drillChuck.setAttribute('class', '');
+                if (dTrigBg) dTrigBg.setAttribute('fill', '#e2e8f0');
+                if (dTrigTxt) { dTrigTxt.textContent = 'TRIGGER: OFF'; dTrigTxt.setAttribute('fill', '#047857'); }
+
+                SoundEngine.stopToolSound();
+            }
+        }
+
+        // =========================================================================
+        // 5. ANIMASI PERGERAKAN TROLI CRANE (LOOP 60FPS)
+        // =========================================================================
+        function updateCraneAnimation() {
+            const motorRunning = isPowerReady() && isCtrlReady() && !state.eStopActive && state.motorDir !== 'STOP';
+            if (motorRunning) {
+                if (state.motorDir === 'FORWARD') {
+                    state.cranePos += 0.28;
+                    if (state.cranePos >= 98) {
+                        state.cranePos = 98;
+                        state.motorDir = 'STOP';
+                        SoundEngine.playContactorClunk(false);
+                        setFeedback("Limit Switch Kanan (LS-R) aktif: Crane berhenti otomatis di ujung rel kanan.", "warning");
+                        renderAll();
+                    }
+                } else if (state.motorDir === 'REVERSE') {
+                    state.cranePos -= 0.28;
+                    if (state.cranePos <= 2) {
+                        state.cranePos = 2;
+                        state.motorDir = 'STOP';
+                        SoundEngine.playContactorClunk(false);
+                        setFeedback("Limit Switch Kiri (LS-L) aktif: Crane berhenti otomatis di ujung rel kiri.", "warning");
+                        renderAll();
+                    }
+                }
+            }
+
+            const trolley = document.getElementById('crane-trolley-unit');
+            if (trolley) {
+                // Rentang gerak X dari 56 (kiri) sampai 454 (kanan)
+                const xPos = 56 + (state.cranePos / 100) * 398;
+                trolley.setAttribute('transform', `translate(${xPos.toFixed(1)}, 33)`);
+            }
+            requestAnimationFrame(updateCraneAnimation);
+        }
+
+        // =========================================================================
+        // 6. BINDING EKSPLISIT KE OBJEK GLOBAL WINDOW & INISIALISASI
+        // =========================================================================
+        window.toggleSound = toggleSound;
+        window.quickStartAll = quickStartAll;
+        window.resetSystem = resetSystem;
+        window.toggleBreaker = toggleBreaker;
+        window.simulateLeakageTrip = simulateLeakageTrip;
+        window.triggerElcbLeakage = simulateLeakageTrip;
+        window.triggerOverload = triggerOverload;
+        window.triggerTorOverload = triggerOverload;
+        window.resetOverload = resetOverload;
+        window.resetTor = resetOverload;
+        window.pressForward = pressForward;
+        window.pressReverse = pressReverse;
+        window.pressStop = pressStop;
+        window.pressCraneBtn = function(cmd) {
+            if (cmd === 'FWD') pressForward();
+            else if (cmd === 'REV') pressReverse();
+            else pressStop();
+        };
+        window.toggleEmergencyStop = toggleEmergencyStop;
+        window.selectBlinkTime = selectBlinkTime;
+        window.setTimerInterval = selectBlinkTime;
+        window.buildTimerButtons = buildTimerButtons;
+        window.toggleSeriesSwitch = toggleSeriesSwitch;
+        window.toggleSwitch = function(room) {
+            toggleSeriesSwitch(room === 'genset' ? 1 : 2);
+        };
+        window.togglePlugConnection = togglePlugConnection;
+        window.togglePlug = togglePlugConnection;
+        window.selectTool = selectTool;
+        window.toggleToolTrigger = toggleToolTrigger;
+
+        function initApp() {
+            try {
+                buildTimerButtons();
+                renderAll();
+                requestAnimationFrame(updateCraneAnimation);
+            } catch (err) {
+                console.error("Initialization error:", err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
